@@ -141,6 +141,7 @@ body.mobile #bench{display:flex;flex-direction:column}
 body.mobile #board{flex:1;min-height:0;height:auto}
 body.mobile #hud{order:-1;display:flex;flex:none;position:relative;z-index:7;gap:4px;align-items:center;flex-wrap:wrap;padding:5px 118px 5px 6px;background:#0f1418;border-bottom:1px solid var(--line)}
 #hud .hlcd{background:#a3b89c;color:#17230f;font-family:Consolas,monospace;font-size:19px;padding:2px 8px;border-radius:6px;min-width:118px;text-align:right;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.lcd.beeping,#hud .hlcd.beeping{background:#c8f5b4;box-shadow:0 0 0 3px #22c55e,inset 0 2px 6px rgba(0,0,0,.3)}
 #hud .hlcd small{font-size:10px;opacity:.75;float:left;margin-top:6px;margin-right:6px}
 #hud button{padding:6px 7px;font-size:13px;background:#0b1014d9;min-height:34px}
 #hud .pr.sel{border-color:#fff;background:#334155}
@@ -1564,14 +1565,16 @@ function updateLens(){if(!lensActive()||!mouse.in)return;const sc=svgScale();con
  lensInner.setAttribute('transform',`translate(${cx},${cy}) scale(${S.zoom}) translate(${-mouse.x},${-mouse.y})`);}
 
 let lastBeep=false,audioCtx=null;
-function beep(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=2600;g.gain.value=0.06;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.18);}catch(e){}}
-function click(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=140;g.gain.value=0.035;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.012);}catch(e){}}
+function unlockAudio(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}}
+function beep(){try{unlockAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=2600;g.gain.value=0.06;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.18);}catch(e){}}
+function click(){try{unlockAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=140;g.gain.value=0.035;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.012);}catch(e){}}
 let errWarned=0;
 function updatePanels(){
  const rd=meterRead();$('#mmVal').textContent=rd.txt;$('#mmUnit').textContent=rd.unit;
  $('#mmMode').textContent={V:'V⎓',R:'Ω',BEEP:'🔊',DIODE:'⯈|',CAP:'⊣⊢'}[S.mm];
  if(rd.warn&&Date.now()-errWarned>6000){errWarned=Date.now();toast('⚠ Nunca midas resistencia, continuidad, diodos o capacidad con la placa alimentada: lecturas falsas y riesgo de dañar el multímetro. Apaga la fuente.','warn');}
  if(rd.beep&&!lastBeep)beep();lastBeep=!!rd.beep;
+ document.querySelectorAll('.lcd,.hlcd').forEach(el=>el.classList.toggle('beeping',!!rd.beep));
  document.querySelectorAll('#mmModes button').forEach(b=>b.classList.toggle('sel',b.dataset.m===S.mm));
  const nm=q=>q?`${q.id} · pin ${q.n}`:'—';$('#prR').textContent='● Roja: '+nm(S.probes.red);$('#prK').textContent='● Negra: '+nm(S.probes.black);
  const r=S.last||zeroResult();const on=S.power.on;
@@ -1956,6 +1959,7 @@ function initUI(){
  document.querySelectorAll('#sheetTabs button').forEach(b=>b.onclick=()=>{setSheet(sheetTab===b.dataset.tab&&!document.body.classList.contains('land')?null:b.dataset.tab);setTimeout(()=>{setVB(VB.w>=999?{x:0,y:0,w:1e9}:VB);render();},30);});
  $('#hudRed').onclick=()=>{nextProbe='red';updatePanels();};$('#hudBlack').onclick=()=>{nextProbe='black';updatePanels();};
  $('#hudGnd').onclick=()=>$('#blackGnd').click();$('#hudPwr').onclick=()=>$('#psuBtn').click();
+ ['pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,{passive:true}));
  MQ.addEventListener('change',applyLayout);window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(applyLayout,120);});
  document.querySelectorAll('#mmModes button').forEach(b=>b.onclick=()=>{S.mm=b.dataset.m;updatePanels();});
  $('#blackGnd').onclick=()=>{S.probes.black={id:'TP4',n:'1'};updatePanels();render();};
