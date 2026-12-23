@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Simulador de reparación de placas (PCB)</title>
-<meta name="claude:search" content="Simulador interactivo en español para aprender a diagnosticar y reparar placas de circuito impreso (PCB). 21 niveles con multímetro, fuente de alimentación, soldador, aire caliente, flux, malla y microscopio sobre una placa verde en un taller oscuro. Juego educativo de electrónica y microsoldadura.">
+<meta name="claude:search" content="Simulador interactivo en español para aprender a diagnosticar y reparar placas de circuito impreso (PCB). 36 niveles en tres placas distintas (control con microcontrolador, temporizador 555 con relé y secuenciador USB de LEDs) con multímetro, fuente de alimentación, soldador, aire caliente, flux, malla y microscopio. Juego educativo de electrónica y microsoldadura.">
 <style>
 :root{--bg:#0f1418;--panel:#161d23;--panel2:#1d262e;--line:#2a3640;--txt:#dce6ee;--mut:#8aa0b2;--acc:#38bdf8;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
 *{box-sizing:border-box}
@@ -81,6 +81,9 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
 .lvl:hover{border-color:var(--acc)}
 .lvl.locked{opacity:.45;cursor:not-allowed}
 .lvl b{display:block;margin-bottom:4px}
+.bgrp{margin:16px 0 8px;display:flex;align-items:center;gap:10px}
+.bgrp .sw{width:22px;height:22px;border-radius:5px;border:1px solid #0006;flex:none}
+.bgrp b{font-size:15px}
 .stars{color:#facc15}
 .parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .part{background:var(--panel2);border:2px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;text-align:center;font-size:12.5px}
@@ -90,6 +93,7 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
 .orient svg{width:200px;height:130px;background:#1f5e3a;border-radius:8px}
 .brief{background:var(--panel2);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;font-style:italic}
 .goal{display:inline-block;background:#0c4a6e;border-radius:12px;padding:2px 9px;margin:2px;font-size:12px}
+.btag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px;vertical-align:middle;color:#fff}
 @media (max-width:900px){
  body{overflow:auto}
  header{flex-wrap:wrap;height:auto;padding:6px 10px}
@@ -99,7 +103,70 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
  #bench{height:62vh}
 }
 /* SVG */
+#board{touch-action:none;-webkit-user-select:none}
+#hud{display:none}
+.mob{display:none}
+#zoomBar{position:absolute;right:10px;top:10px;display:flex;gap:4px;z-index:7}
+#zoomBar button{width:34px;height:34px;padding:0;font-size:18px;line-height:1;background:#0b1014d9}
+#sheetTabs{display:none}
+/* ---------- móvil ---------- */
+body.mobile{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+body.mobile .desk{display:none}
+body.mobile .mob{display:block}
+body.mobile header{height:auto;min-height:42px;padding:4px 6px;gap:4px;flex-wrap:nowrap;flex:none}
+body.mobile .brand,body.mobile .spacer,body.mobile header .lbl{display:none}
+body.mobile header button{padding:7px 8px;font-size:15px}
+body.mobile #levelName{font-size:12px;flex:1;min-width:0}
+body.mobile #levelName .btag{display:none}
+body.mobile #scoreBox{font-size:12px;padding:4px 6px}
+body.mobile main{display:flex;flex-direction:column;flex:1;min-height:0;height:auto}
+body.mobile #bench{flex:1;min-height:0;height:auto}
+body.mobile #tools{order:2;flex:none;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;border:none;border-top:1px solid var(--line);padding:4px;gap:3px;scrollbar-width:none}
+body.mobile #tools::-webkit-scrollbar{display:none}
+body.mobile .sep{display:none}
+body.mobile .tool{flex-direction:column;width:auto;min-width:60px;padding:5px 2px;gap:2px;font-size:10px;line-height:1.1;text-align:center;justify-content:center;flex:none}
+body.mobile .tool .ic{font-size:22px;width:auto}
+body.mobile .tool kbd{display:none}
+body.mobile #panels{order:3;flex:none;border:none;border-top:1px solid var(--line);padding:0;gap:0;overflow:visible;display:block}
+body.mobile #sheetTabs{display:flex;overflow-x:auto;scrollbar-width:none}
+#sheetTabs button{flex:1 0 auto;border-radius:0;border:none;border-right:1px solid var(--line);padding:9px 8px;font-size:12.5px;white-space:nowrap;background:var(--panel)}
+#sheetTabs button.on{background:#0c4a6e}
+body.mobile #panels .card{display:none;border-radius:0;border:none;max-height:36vh;max-height:36dvh;overflow-y:auto;padding:8px 10px}
+body.mobile #panels .card.show{display:block}
+body.mobile #panels .card h3{display:none}
+body.mobile .row input[type=range]{height:30px}
+body.mobile .row{font-size:13px}
+body.mobile .modes button,body.mobile .chk button{padding:9px 2px;font-size:14px}
+body.mobile #bench{display:flex;flex-direction:column}
+body.mobile #board{flex:1;min-height:0;height:auto}
+body.mobile #hud{order:-1;display:flex;flex:none;position:relative;z-index:7;gap:4px;align-items:center;flex-wrap:wrap;padding:5px 118px 5px 6px;background:#0f1418;border-bottom:1px solid var(--line)}
+#hud .hlcd{background:#a3b89c;color:#17230f;font-family:Consolas,monospace;font-size:19px;padding:2px 8px;border-radius:6px;min-width:118px;text-align:right;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+#hud .hlcd small{font-size:10px;opacity:.75;float:left;margin-top:6px;margin-right:6px}
+#hud button{padding:6px 7px;font-size:13px;background:#0b1014d9;min-height:34px}
+#hud .pr.sel{border-color:#fff;background:#334155}
+#hud .hpsu{font-family:Consolas,monospace;font-size:12px;background:#0b1014d9;border:1px solid var(--line);border-radius:8px;padding:8px 6px;color:#ff8a6a;white-space:nowrap}
+#hud .hpsu.cc{color:#fff;background:#7f1d1d}
+#hud #hudPwr.on{background:#14532d;border-color:var(--ok)}
+body.mobile #zoomBar{top:6px;right:6px}
+body.mobile #toast{top:auto;bottom:8px;width:96%}
+body.mobile .t{font-size:12.5px;padding:6px 10px;animation-duration:6s;opacity:.95}
+body.mobile #heatBar{bottom:8px;width:94%}
+body.mobile #cur,body.mobile #tip{font-size:12px}
+body.mobile .mcard{width:100vw;max-height:100dvh;height:100dvh;border-radius:0;padding:12px 14px}
+body.mobile .mcard .x{position:sticky;top:0;float:right;z-index:2;padding:8px 12px}
+body.mobile .lvls{grid-template-columns:1fr}
+body.mobile .parts{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+/* móvil en horizontal */
+body.mobile.land main{flex-direction:row}
+body.mobile.land header{min-height:38px}
+body.mobile.land #tools{order:0;flex-direction:column;overflow-y:auto;overflow-x:hidden;width:66px;border-top:none;border-right:1px solid var(--line)}
+body.mobile.land .tool{min-width:0;width:100%}
+body.mobile.land #panels{width:250px;border-top:none;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+body.mobile.land #sheetTabs{flex-wrap:wrap}
+body.mobile.land #sheetTabs button{flex:1 0 33%;padding:6px 4px;font-size:11.5px;border-bottom:1px solid var(--line)}
+body.mobile.land #panels .card{max-height:none;flex:1}
 .trace{fill:none;stroke:#3d9a5d;stroke-linecap:round;stroke-linejoin:round}
+.traceB{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.55;stroke-dasharray:6 3}
 .pad{fill:url(#padG);stroke:#8d939a;stroke-width:.6}
 .pad.gold{fill:#d6b24a;stroke:#9a7a20}
 .hole{fill:#151515}
@@ -119,21 +186,25 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
   <div class="brand">⚡ Taller PCB</div>
   <div id="levelName"></div>
   <div class="spacer"></div>
-  <div id="scoreBox">Puntos: <b id="score">1000</b></div>
-  <button data-act="levels">🗂 Niveles</button>
-  <button data-act="brief">📋 Encargo</button>
-  <button data-act="schematic">📐 Esquema / BOM</button>
-  <button data-act="manual">📘 Manual</button>
-  <button data-act="hint">💡 Pista</button>
-  <button data-act="verify" class="primary">✅ Verificar reparación</button>
+  <div id="scoreBox"><span class="lbl">Puntos: </span><b id="score">1000</b></div>
+  <button data-act="levels">🗂<span class="lbl"> Niveles</span></button>
+  <button data-act="brief">📋<span class="lbl"> Encargo</span></button>
+  <button data-act="schematic">📐<span class="lbl"> Esquema / BOM</span></button>
+  <button data-act="manual">📘<span class="lbl"> Manual</span></button>
+  <button data-act="hint">💡<span class="lbl"> Pista</span></button>
+  <button data-act="verify" class="primary">✅<span class="lbl"> Verificar reparación</span></button>
 </header>
 <main>
   <aside id="tools"></aside>
   <section id="bench">
     <svg id="board" viewBox="0 0 1000 640">
       <defs>
-        <linearGradient id="pcbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22663f"/><stop offset="1" stop-color="#174d2f"/></linearGradient>
-        <pattern id="gndP" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#2c7a4b" stroke-width="2"/></pattern>
+        <linearGradient id="pcbG_A" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22663f"/><stop offset="1" stop-color="#174d2f"/></linearGradient>
+        <linearGradient id="pcbG_B" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f4a80"/><stop offset="1" stop-color="#163763"/></linearGradient>
+        <linearGradient id="pcbG_C" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26292f"/><stop offset="1" stop-color="#15171a"/></linearGradient>
+        <pattern id="gndP_A" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#2c7a4b" stroke-width="2"/></pattern>
+        <pattern id="gndP_B" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#2a5b98" stroke-width="2"/></pattern>
+        <pattern id="gndP_C" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#30343b" stroke-width="2"/></pattern>
         <radialGradient id="padG" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#a8adb3"/></radialGradient>
         <radialGradient id="solderG" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9ced3"/><stop offset="1" stop-color="#8b9096"/></radialGradient>
         <linearGradient id="metalG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6e9ec"/><stop offset="1" stop-color="#9aa0a6"/></linearGradient>
@@ -151,6 +222,15 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
       <circle id="lensRing" cx="-500" cy="-500" r="90" fill="none" stroke="#0b0f12" stroke-width="8" style="pointer-events:none" display="none"/>
       <g id="caseLayer"></g>
     </svg>
+    <div id="hud">
+      <div class="hlcd"><small id="hudMode">V⎓</small><span id="hudVal">----</span></div>
+      <button class="pr r sel" id="hudRed" title="La próxima punta que coloques será la roja">🔴</button>
+      <button class="pr k" id="hudBlack" title="La próxima punta que coloques será la negra">⚫</button>
+      <button id="hudGnd" title="Punta negra a TP4 (GND)">⚫→GND</button>
+      <div class="hpsu" id="hudPsu">OFF</div>
+      <button id="hudPwr" title="Encender o apagar la fuente">⏻</button>
+    </div>
+    <div id="zoomBar"><button data-z="in" title="Acercar">＋</button><button data-z="out" title="Alejar">－</button><button data-z="fit" title="Ver toda la placa">⤢</button></div>
     <div id="toast"></div>
     <div id="tip"></div>
     <div id="heatBar" hidden>
@@ -160,7 +240,8 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
     </div>
   </section>
   <aside id="panels">
-    <div class="card">
+    <div id="sheetTabs"></div>
+    <div class="card" data-tab="meter">
       <h3>📟 Multímetro</h3>
       <div class="lcd"><span class="md" id="mmMode">V⎓</span><span><span id="mmVal">----</span><span class="un" id="mmUnit"></span></span></div>
       <div class="modes" id="mmModes">
@@ -172,29 +253,30 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
       </div>
       <div class="probes"><span class="r" id="prR">● Roja: —</span><span class="k" id="prK">● Negra: —</span></div>
       <div class="chk" style="margin-top:6px"><button id="blackGnd">Negra a GND (TP4)</button><button id="clearProbes">Quitar puntas</button></div>
-      <div class="small" style="margin-top:4px">Con el multímetro: <b>clic izquierdo</b> = punta roja, <b>clic derecho</b> = punta negra (sobre un pad o pin).</div>
+      <div class="small desk" style="margin-top:4px">Con el multímetro: <b>clic izquierdo</b> = punta roja, <b>clic derecho</b> = punta negra (sobre un pad o pin).</div><div class="small mob" style="margin-top:4px">Con 📟 seleccionado, toca un pin: se coloca la punta marcada arriba (🔴 o ⚫). Tras poner la negra vuelve a la roja.</div>
     </div>
-    <div class="card">
+    <div class="card" data-tab="psu">
       <h3>🔌 Fuente de alimentación <span class="badge" id="psuMode">OFF</span></h3>
       <div class="psu"><div class="seg" id="psuV">0.00 V</div><div class="seg i" id="psuI">0.000 A</div></div>
       <div class="row"><label>Tensión</label><input type="range" id="psuSetV" min="0" max="30" step="0.5" value="12"><output id="psuSetVo">12.0 V</output></div>
       <div class="row"><label>Límite corriente</label><input type="range" id="psuSetI" min="0.05" max="3" step="0.05" value="0.5"><output id="psuSetIo">0.50 A</output></div>
       <button id="psuBtn" style="width:100%">Encender salida</button>
+      <div class="small" id="psuNom" style="margin-top:4px"></div>
     </div>
-    <div class="card">
+    <div class="card" data-tab="heat">
       <h3>🔥 Estación de soldadura</h3>
       <div class="row"><label>Soldador</label><input type="range" id="ironT" min="200" max="480" step="5" value="330"><output id="ironTo">330 °C</output></div>
       <div class="row"><label>Aire: temp.</label><input type="range" id="airT" min="200" max="500" step="5" value="350"><output id="airTo">350 °C</output></div>
       <div class="row"><label>Aire: caudal</label><input type="range" id="airF" min="1" max="10" step="1" value="5"><output id="airFo">5</output></div>
       <div class="small">Orientativo: soldador 320‑360 °C (estaño con plomo) · aire 330‑380 °C · caudal bajo (3‑5) para piezas pequeñas.</div>
     </div>
-    <div class="card">
+    <div class="card" data-tab="safe">
       <h3>🦺 Seguridad</h3>
       <div class="chk"><button id="sEsd">Pulsera ESD</button><button id="sGog">Gafas</button><button id="sFume">Extractor</button></div>
-      <label class="small" style="display:block;margin-top:6px"><input type="checkbox" id="lensAlways"> Microscopio siempre activo (rueda = zoom)</label>
+      <label class="small desk" style="display:block;margin-top:6px"><input type="checkbox" id="lensAlways"> Microscopio siempre activo (rueda = zoom)</label>
     </div>
-    <div class="card"><h3>🔎 Componente</h3><div id="info" class="small">Haz clic en un componente con ✋ Inspección.</div></div>
-    <div class="card"><h3>📓 Cuaderno de taller</h3><div id="log"></div></div>
+    <div class="card" data-tab="info"><h3>🔎 Componente</h3><div id="info" class="small">Haz clic en un componente con ✋ Inspección.</div></div>
+    <div class="card" data-tab="log"><h3>📓 Cuaderno de taller</h3><div id="log"></div></div>
   </aside>
 </main>
 <div id="cur"></div>
@@ -217,27 +299,35 @@ const PARTS={
  'F-500m':{kind:'fuse',fp:'fuse',name:'Fusible 5×20 mm · 500 mA rápido',rating:0.5},
  'F-3A':{kind:'fuse',fp:'fuse',name:'Fusible 5×20 mm · 3 A rápido',rating:3},
  'F-10A':{kind:'fuse',fp:'fuse',name:'Fusible 5×20 mm · 10 A lento',rating:10},
+ 'F-500m12':{kind:'fuse',fp:'1206',name:'Fusible SMD 1206 · 500 mA',rating:0.5},
+ 'F-1A12':{kind:'fuse',fp:'1206',name:'Fusible SMD 1206 · 1 A',rating:1},
+ 'F-3A12':{kind:'fuse',fp:'1206',name:'Fusible SMD 1206 · 3 A',rating:3},
  'R-330':{kind:'res',fp:'res-tht',ohm:330},
  'R-33':{kind:'res',fp:'res-tht',ohm:33},
  'R-3k3':{kind:'res',fp:'res-tht',ohm:3300},
  'R-470':{kind:'res',fp:'res-tht',ohm:470},
  'R-1k':{kind:'res',fp:'res-tht',ohm:1000},
+ 'R-10kT':{kind:'res',fp:'res-tht',ohm:10000},
  'R-220s':{kind:'res',fp:'0603',ohm:220},
  'R-1ks':{kind:'res',fp:'0603',ohm:1000},
  'R-10ks':{kind:'res',fp:'0603',ohm:10000},
  'R-22s':{kind:'res',fp:'0603',ohm:22},
+ 'R-100s':{kind:'res',fp:'0603',ohm:100},
  'R-1ks8':{kind:'res',fp:'0805',ohm:1000},
  'D-15A':{kind:'diode',fp:'sma',name:'TVS SMBJ15A · 15 V (SMA)',vbr:16.7,vf:0.72},
  'D-5A':{kind:'diode',fp:'sma',name:'TVS SMBJ5.0A · 5 V (SMA)',vbr:6.4,vf:0.72},
  'D-SS34':{kind:'diode',fp:'sma',name:'Schottky SS34 · 40 V (SMA)',vbr:40,vf:0.38},
  'D-4007':{kind:'diode',fp:'do41',name:'1N4007 · axial (DO‑41)',vbr:1000,vf:0.62},
+ 'D-5819':{kind:'diode',fp:'do41',name:'1N5819 · Schottky axial (DO‑41)',vbr:40,vf:0.35},
  'C-470u25':{kind:'ecap',fp:'ecap',uf:470,v:25,name:'Electrolítico 470 µF 25 V'},
  'C-470u10':{kind:'ecap',fp:'ecap',uf:470,v:10,name:'Electrolítico 470 µF 10 V'},
  'C-47u25':{kind:'ecap',fp:'ecap',uf:47,v:25,name:'Electrolítico 47 µF 25 V'},
+ 'C-4u7':{kind:'ecap',fp:'ecap',uf:4.7,v:25,name:'Electrolítico 4,7 µF 25 V'},
  'C-100u16':{kind:'ecap',fp:'ecap',uf:100,v:16,name:'Electrolítico 100 µF 16 V'},
  'C-100u25':{kind:'ecap',fp:'ecap',uf:100,v:25,name:'Electrolítico 100 µF 25 V'},
  'C-100u4':{kind:'ecap',fp:'ecap',uf:100,v:4,name:'Electrolítico 100 µF 4 V'},
  'C-1000u16':{kind:'ecap',fp:'ecap',uf:1000,v:16,name:'Electrolítico 1000 µF 16 V'},
+ 'C-1000u25':{kind:'ecap',fp:'ecap',uf:1000,v:25,name:'Electrolítico 1000 µF 25 V'},
  'U-7805':{kind:'reg',fp:'to220',vout:5,mark:'L7805CV',name:'Regulador L7805 · 5 V (TO‑220)'},
  'U-7809':{kind:'reg',fp:'to220',vout:9,mark:'L7809CV',name:'Regulador L7809 · 9 V (TO‑220)'},
  'U-7812':{kind:'reg',fp:'to220',vout:12,mark:'L7812CV',name:'Regulador L7812 · 12 V (TO‑220)'},
@@ -251,27 +341,59 @@ const PARTS={
  'L-10u':{kind:'ind',fp:'1210',uh:10,mark:'100',name:'Inductor 10 µH (1210)'},
  'L-100u':{kind:'ind',fp:'1210',uh:100,mark:'101',name:'Inductor 100 µH (1210)'},
  'L-10u08':{kind:'ind',fp:'0805',uh:10,mark:'100',name:'Inductor 10 µH (0805)'},
+ 'L-100u08':{kind:'ind',fp:'0805',uh:100,mark:'101',name:'Inductor 100 µH (0805)'},
  'C-10u08':{kind:'mlcc',fp:'0805',uf:10,name:'Cerámico 10 µF (0805)'},
  'C-1u08':{kind:'mlcc',fp:'0805',uf:1,name:'Cerámico 1 µF (0805)'},
  'C-100n04':{kind:'mlcc',fp:'0402',uf:0.1,name:'Cerámico 100 nF (0402)'},
  'C-10n04':{kind:'mlcc',fp:'0402',uf:0.01,name:'Cerámico 10 nF (0402)'},
  'C-1u04':{kind:'mlcc',fp:'0402',uf:1,name:'Cerámico 1 µF (0402)'},
  'C-100n06':{kind:'mlcc',fp:'0603',uf:0.1,name:'Cerámico 100 nF (0603)'},
- 'U-MCU8':{kind:'ic',fp:'soic8',prog:true,mark:'MCU-8',name:'MCU‑8 programado (firmware v1.3)'},
- 'U-MCU8b':{kind:'ic',fp:'soic8',prog:false,mark:'MCU-8',name:'MCU‑8 virgen (sin firmware)'},
+ 'C-10n06':{kind:'mlcc',fp:'0603',uf:0.01,name:'Cerámico 10 nF (0603)'},
+ 'U-MCU8':{kind:'ic',fp:'soic8',mcu:true,prog:true,mark:'MCU-8',name:'MCU‑8 programado (firmware v1.3)'},
+ 'U-MCU8b':{kind:'ic',fp:'soic8',mcu:true,prog:false,mark:'MCU-8',name:'MCU‑8 virgen (sin firmware)'},
+ 'U-555':{kind:'ic',fp:'soic8',timer:true,mark:'NE555',name:'NE555 · temporizador (SOIC‑8)'},
+ 'U-SEQ':{kind:'ic',fp:'soic8',seq:true,prog:true,mark:'SEQ-4',name:'SEQ‑4 programado (firmware v2.0)'},
+ 'U-SEQb':{kind:'ic',fp:'soic8',seq:true,prog:false,mark:'SEQ-4',name:'SEQ‑4 virgen (sin firmware)'},
  'Q-3904':{kind:'bjt',fp:'sot23',npn:true,mark:'1AM',name:'MMBT3904 · NPN (SOT‑23)'},
  'Q-3906':{kind:'bjt',fp:'sot23',npn:false,mark:'2A',name:'MMBT3906 · PNP (SOT‑23)'},
  'Q-2222':{kind:'bjt',fp:'to92',npn:true,mark:'2N2222',name:'2N2222 · NPN (TO‑92)'},
+ 'Q-2907':{kind:'bjt',fp:'to92',npn:false,mark:'2N2907',name:'2N2907 · PNP (TO‑92)'},
+ 'K-9V':{kind:'relay',fp:'relay',coil:9,coilR:400,mark:'SRD-09VDC',name:'Relé SRD‑09VDC · bobina 9 V'},
+ 'K-5V':{kind:'relay',fp:'relay',coil:5,coilR:70,mark:'SRD-05VDC',name:'Relé SRD‑05VDC · bobina 5 V'},
+ 'K-12V':{kind:'relay',fp:'relay',coil:12,coilR:400,mark:'SRD-12VDC',name:'Relé SRD‑12VDC · bobina 12 V'},
+ 'SW-6':{kind:'btn',fp:'btn6',name:'Pulsador táctil 6×6 mm'},
+ 'SW-12':{kind:'btn',fp:'btn12',name:'Pulsador táctil 12×12 mm'},
 };
 for(const [k,p] of Object.entries(PARTS)){ if(p.kind==='res'){ p.name = p.fp==='res-tht' ? 'Resistencia carbón 1/4 W' : `Resistencia SMD ${p.fp} · marcada "${smdCode(p.ohm)}"`; } }
 
-const FPNAME={'fuse':'fusible 5×20 THT','res-tht':'resistencia axial THT','sma':'SMA (DO‑214AC)','ecap':'electrolítico radial THT','to220':'TO‑220','led5':'LED 5 mm THT','1210':'SMD 1210','sot223':'SOT‑223','0805':'SMD 0805','0402':'SMD 0402','soic8':'SOIC‑8','0603':'SMD 0603','sot23':'SOT‑23','led0805':'LED SMD 0805','do41':'axial DO‑41','to92':'TO‑92'};
-const KINDNAME={fuse:'Fusible',res:'Resistencia',diode:'Diodo TVS',ecap:'Condensador electrolítico',reg:'Regulador de tensión',led:'LED',ind:'Inductor',mlcc:'Condensador cerámico',ic:'Microcontrolador',bjt:'Transistor',conn:'Conector',tp:'Punto de prueba'};
+const FPNAME={'fuse':'fusible 5×20 THT','1206':'SMD 1206','res-tht':'resistencia axial THT','sma':'SMA (DO‑214AC)','ecap':'electrolítico radial THT','to220':'TO‑220','led5':'LED 5 mm THT','1210':'SMD 1210','sot223':'SOT‑223','0805':'SMD 0805','0402':'SMD 0402','soic8':'SOIC‑8','0603':'SMD 0603','sot23':'SOT‑23','led0805':'LED SMD 0805','do41':'axial DO‑41','to92':'TO‑92','relay':'relé THT (4 patas)','btn6':'pulsador 6×6 THT','btn12':'pulsador 12×12 THT'};
+const KINDNAME={fuse:'Fusible',res:'Resistencia',diode:'Diodo',ecap:'Condensador electrolítico',reg:'Regulador de tensión',led:'LED',ind:'Inductor',mlcc:'Condensador cerámico',ic:'Circuito integrado',bjt:'Transistor',relay:'Relé',btn:'Pulsador',conn:'Conector',tp:'Punto de prueba'};
+
+/* ---- ayudas de huella (posiciones relativas idénticas a las de la placa original) ---- */
+const SMD={'0402':{d:14,w:7,h:5},'0603':{d:22,w:8,h:7},'0805':{d:20,w:10,h:7},'1206':{d:30,w:16,h:10},'1210':{d:40,w:20,h:10}};
+function fp2(fp,x,y,vert,nets,names){const s=SMD[fp];names=names||['1','2'];const dx=vert?0:s.d,dy=vert?s.d:0;const pw=vert?s.w:s.h,ph=vert?s.h:s.w;
+ return {box:[x-pw/2-3,y-ph/2-3,vert?pw+6:s.d+pw+6,vert?s.d+ph+6:ph+6],pins:[{n:names[0],x,y,net:nets[0],w:pw,h:ph},{n:names[1],x:x+dx,y:y+dy,net:nets[1],w:pw,h:ph}]};}
+function fpFuse(x,y,nets){return {box:[x-6,y-16,92,32],lbl:[x+26,y-20],pins:[{n:'1',x,y,net:nets[0],r:6},{n:'2',x:x+80,y,net:nets[1],r:6}]};}
+function fpTO220(x,y,nets,names){names=names||['IN','GND','OUT'];return {box:[x-17,y-132,74,140],lbl:[x+62,y-120],pins:names.map((n,i)=>({n,x:x+20*i,y,net:nets[i],r:6}))};}
+function fpSOIC8(x,y,nets){const L=[0,13,26,39];return {box:[x-7,y-12,84,64],lbl:[x+21,y+67],pins:[...L.map((d,i)=>({n:String(i+1),x,y:y+d,net:nets[i],w:10,h:6})),...[39,26,13,0].map((d,i)=>({n:String(i+5),x:x+70,y:y+d,net:nets[i+4],w:10,h:6}))]};}
+function fpSOT223(x,y,nets){return {box:[x-28,y-9,56,74],lbl:[x-70,y+23],pins:[{n:'1',x:x-20,y:y+58,net:nets[0],w:8,h:12},{n:'2',x,y:y+58,net:nets[1],w:8,h:12},{n:'3',x:x+20,y:y+58,net:nets[2],w:8,h:12},{n:'TAB',x,y,net:nets[3],w:30,h:12}]};}
+function fpSMA(x,y,nets){return {box:[x-14,y-8,28,56],pins:[{n:'K',x,y,net:nets[0],w:14,h:9},{n:'A',x,y:y+40,net:nets[1],w:14,h:9}]};}
+function fpDO41(x,y,vert,first,nets){const n2=first==='K'?['K','A']:['A','K'];return {box:vert?[x-10,y-6,20,72]:[x-6,y-10,72,20],pins:[{n:n2[0],x,y,net:nets[0],r:5},{n:n2[1],x:vert?x:x+60,y:vert?y+60:y,net:nets[1],r:5}]};}
+function fpTO92(x,y,nets){return {box:[x-8,y-26,44,34],pins:['E','B','C'].map((n,i)=>({n,x:x+14*i,y,net:nets[i],r:5}))};}
+function fpRelay(x,y,nets){return {box:[x,y,100,64],pins:[{n:'1',x:x+8,y:y+12,net:nets[0],r:6},{n:'2',x:x+8,y:y+52,net:nets[1],r:6},{n:'COM',x:x+92,y:y+12,net:nets[2],r:6},{n:'NO',x:x+92,y:y+52,net:nets[3],r:6}]};}
+function fpBtn(x,y,nets){return {box:[x-6,y-6,48,48],pins:[{n:'1',x,y,net:nets[0],r:5},{n:'2',x:x+36,y:y+36,net:nets[1],r:5}]};}
+function fpEcap(cx,cy,r,above,nets){const off=r>22?11:10;const py=above?cy-(r+12):cy+r+13;const top=Math.min(py-8,cy-r-2),bot=Math.max(py+8,cy+r+14);
+ return {g:{cx,cy,r},box:[cx-r-4,top,2*r+8,bot-top],pins:[{n:'+',x:cx-off,y:py,net:nets[0],r:5},{n:'-',x:cx+off,y:py,net:nets[1],r:5}]};}
+function fpLED5(cx,cy,nets){return {g:{cx,cy,r:14},box:[cx-16,cy-16,32,54],pins:[{n:'A',x:cx-8,y:cy+30,net:nets[0],r:5},{n:'K',x:cx+8,y:cy+30,net:nets[1],r:5}]};}
+function fpResTHT(x,y,nets){return {box:[x-4,y-12,108,24],pins:[{n:'1',x,y,net:nets[0],r:5},{n:'2',x:x+100,y,net:nets[1],r:5}]};}
+function fpTP(x,y,net){return {box:[x-8,y-8,16,16],pins:[{n:'1',x,y,net,r:6}]};}
+const C_=(base,fp,extra)=>Object.assign({},fp,base,extra||{});
+const TR=(w,p,o)=>Object.assign({w,p},o||{});
 
 /* =========================================================
-   DATOS: la placa
+   PLACA A · SIM‑CTRL (control con micro, 12 V)
    ========================================================= */
-const COMPS=[
+const COMPS_A=[
  {id:'J1',kind:'conn',type:'jack',fixed:true,box:[28,283,90,96],lbl:[30,276],pins:[{n:'+',x:110,y:310,net:'VJ',r:6},{n:'-',x:110,y:350,net:'GND',r:6}],bom:'Conector DC 5,5×2,1 mm (entrada 12 V)'},
  {id:'J2',kind:'conn',type:'header',fixed:true,box:[944,203,32,64],lbl:[938,197],pins:[{n:'1',x:960,y:220,net:'V5',r:6,sq:1},{n:'2',x:960,y:250,net:'GND',r:6,sq:1}],bom:'Conector de salida (5 V / GND)'},
  {id:'TP1',kind:'tp',type:'tp',fixed:true,txt:'VIN',box:[282,224,16,16],lbl:[300,236],pins:[{n:'1',x:290,y:232,net:'VIN',r:6}],bom:'Punto de prueba VIN'},
@@ -281,16 +403,16 @@ const COMPS=[
  {id:'F1',kind:'fuse',type:'fuse',fp:'fuse',spec:['F-1A'],pkg:'tht',box:[164,184,92,32],lbl:[196,180],pins:[{n:'1',x:170,y:200,net:'VJ',r:6},{n:'2',x:250,y:200,net:'VIN',r:6}],bom:'Fusible 1 A rápido 5×20'},
  {id:'D1',kind:'diode',type:'sma',fp:'sma',spec:['D-15A'],pkg:'smd',polar:true,box:[316,228,28,56],lbl:[348,262],pins:[{n:'K',x:330,y:236,net:'VIN',w:14,h:9},{n:'A',x:330,y:276,net:'GND',w:14,h:9}],bom:'TVS SMBJ15A (protección de sobretensión)'},
  {id:'C1',kind:'ecap',type:'ecap',fp:'ecap',spec:['C-470u25'],pkg:'tht',polar:true,plastic:true,g:{cx:421,cy:268,r:24},box:[395,224,52,70],lbl:[452,262],pins:[{n:'+',x:410,y:232,net:'VIN',r:5},{n:'-',x:432,y:232,net:'GND',r:5}],bom:'Electrolítico 470 µF 25 V'},
- {id:'U1',kind:'reg',type:'to220',fp:'to220',spec:['U-7805'],pkg:'tht',mass:2.2,box:[483,98,74,140],lbl:[562,110],pins:[{n:'IN',x:500,y:230,net:'VIN',r:6},{n:'GND',x:520,y:230,net:'GND',r:6},{n:'OUT',x:540,y:230,net:'V5',r:6}],bom:'Regulador L7805 5 V (pines: IN‑GND‑OUT)'},
+ {id:'U1',kind:'reg',type:'to220',fp:'to220',spec:['U-7805'],pkg:'tht',mass:2.2,leak:[['OUT','GND',4700],['IN','GND',15000]],box:[483,98,74,140],lbl:[562,110],pins:[{n:'IN',x:500,y:230,net:'VIN',r:6},{n:'GND',x:520,y:230,net:'GND',r:6},{n:'OUT',x:540,y:230,net:'V5',r:6}],bom:'Regulador L7805 5 V (pines: IN‑GND‑OUT)'},
  {id:'C2',kind:'ecap',type:'ecap',fp:'ecap',spec:['C-100u16','C-100u25'],pkg:'tht',polar:true,plastic:true,g:{cx:660,cy:205,r:20},box:[638,183,44,62],lbl:[684,196],pins:[{n:'+',x:650,y:238,net:'V5',r:5},{n:'-',x:670,y:238,net:'GND',r:5}],bom:'Electrolítico 100 µF ≥16 V'},
  {id:'R1',kind:'res',type:'resTHT',fp:'res-tht',spec:['R-330'],pkg:'tht',box:[596,288,108,24],lbl:[640,284],pins:[{n:'1',x:600,y:300,net:'V5',r:5},{n:'2',x:700,y:300,net:'PL',r:5}],bom:'Resistencia 330 Ω 1/4 W'},
  {id:'D2',kind:'led',type:'led5',fp:'led5',spec:['LED-R5'],pkg:'tht',polar:true,plastic:true,g:{cx:760,cy:300,r:14},box:[744,284,32,54],lbl:[780,296],pins:[{n:'A',x:752,y:330,net:'PL',r:5},{n:'K',x:768,y:330,net:'GND',r:5}],bom:'LED rojo 5 mm (encendido)'},
  {id:'L1',kind:'ind',type:'ind',fp:'1210',spec:['L-10u'],pkg:'smd',box:[447,316,56,28],lbl:[462,358],pins:[{n:'1',x:455,y:330,net:'V5',w:10,h:20},{n:'2',x:495,y:330,net:'V5L',w:10,h:20}],bom:'Inductor 10 µH 1210'},
- {id:'U2',kind:'reg',type:'sot223',fp:'sot223',spec:['U-1117-33'],pkg:'smd',sensitive:true,mass:1.6,box:[512,388,56,74],lbl:[470,420],pins:[{n:'1',x:520,y:455,net:'GND',w:8,h:12},{n:'2',x:540,y:455,net:'V3',w:8,h:12},{n:'3',x:560,y:455,net:'V5L',w:8,h:12},{n:'TAB',x:540,y:397,net:'V3',w:30,h:12}],bom:'LDO AMS1117‑3.3 (1 GND · 2 OUT · 3 IN · TAB OUT)'},
+ {id:'U2',kind:'reg',type:'sot223',fp:'sot223',spec:['U-1117-33'],pkg:'smd',sensitive:true,mass:1.6,leak:[['2','1',6800]],box:[512,388,56,74],lbl:[470,420],pins:[{n:'1',x:520,y:455,net:'GND',w:8,h:12},{n:'2',x:540,y:455,net:'V3',w:8,h:12},{n:'3',x:560,y:455,net:'V5L',w:8,h:12},{n:'TAB',x:540,y:397,net:'V3',w:30,h:12}],bom:'LDO AMS1117‑3.3 (1 GND · 2 OUT · 3 IN · TAB OUT)'},
  {id:'C3',kind:'mlcc',type:'mlcc',fp:'0805',spec:['C-10u08'],pkg:'smd',small:true,box:[612,455,16,34],lbl:[630,476],pins:[{n:'1',x:620,y:482,net:'V3',w:10,h:7},{n:'2',x:620,y:462,net:'GND',w:10,h:7}],bom:'Cerámico 10 µF 0805'},
  {id:'C4',kind:'mlcc',type:'mlcc',fp:'0402',spec:['C-100n04'],pkg:'smd',small:true,box:[773,402,14,24],lbl:[760,390],pins:[{n:'1',x:780,y:407,net:'V3',w:7,h:5},{n:'2',x:780,y:421,net:'GND',w:7,h:5}],bom:'Cerámico 100 nF 0402 (desacoplo U3)'},
  {id:'C5',kind:'mlcc',type:'mlcc',fp:'0402',spec:['C-100n04'],pkg:'smd',small:true,box:[793,402,14,24],lbl:[806,390],pins:[{n:'1',x:800,y:407,net:'V3',w:7,h:5},{n:'2',x:800,y:421,net:'GND',w:7,h:5}],bom:'Cerámico 100 nF 0402 (desacoplo U3)'},
- {id:'U3',kind:'ic',type:'soic8',fp:'soic8',spec:['U-MCU8'],pkg:'smd',polar:true,sensitive:true,mass:1.5,box:[758,436,84,64],lbl:[786,515],
+ {id:'U3',kind:'ic',type:'soic8',fp:'soic8',spec:['U-MCU8'],pkg:'smd',polar:true,sensitive:true,mass:1.5,leak:[['8','4',28000]],jn:[['4','8',0.52],['4','5',0.61]],box:[758,436,84,64],lbl:[786,515],
   pins:[{n:'1',x:765,y:448,net:'NC1',w:10,h:6},{n:'2',x:765,y:461,net:'NC2',w:10,h:6},{n:'3',x:765,y:474,net:'NC3',w:10,h:6},{n:'4',x:765,y:487,net:'GND',w:10,h:6},
         {n:'5',x:835,y:487,net:'OUT',w:10,h:6},{n:'6',x:835,y:474,net:'GND',w:10,h:6},{n:'7',x:835,y:461,net:'NC7',w:10,h:6},{n:'8',x:835,y:448,net:'V3',w:10,h:6}],bom:'MCU‑8 programado (1,2,3,7 NC · 4,6 GND · 5 OUT · 8 VCC)'},
  {id:'R3',kind:'res',type:'resSMD',fp:'0603',spec:['R-1ks'],pkg:'smd',small:true,box:[863,523,34,14],lbl:[866,517],pins:[{n:'1',x:870,y:530,net:'OUT',w:7,h:8},{n:'2',x:890,y:530,net:'QB',w:7,h:8}],bom:'Resistencia 1 kΩ 0603 (código 102)'},
@@ -298,8 +420,7 @@ const COMPS=[
  {id:'R2',kind:'res',type:'resSMD',fp:'0603',spec:['R-220s'],pkg:'smd',small:true,box:[913,343,14,36],lbl:[930,364],pins:[{n:'1',x:920,y:350,net:'V5',w:8,h:7},{n:'2',x:920,y:372,net:'SA',w:8,h:7}],bom:'Resistencia 220 Ω 0603 (código 221)'},
  {id:'D3',kind:'led',type:'led0805',fp:'led0805',spec:['LED-G0805'],pkg:'smd',polar:true,small:true,box:[912,448,16,34],lbl:[932,468],pins:[{n:'A',x:920,y:455,net:'SA',w:10,h:7},{n:'K',x:920,y:475,net:'QC',w:10,h:7}],bom:'LED verde 0805 (estado, parpadea)'},
 ];
-const COMP={};COMPS.forEach(c=>COMP[c.id]=c);
-const TRACES=[
+const TRACES_A=[
  {w:6,p:[[110,310],[140,310],[140,200],[170,200]]},
  {w:6,p:[[250,200],[500,200],[500,230]]},{w:5,p:[[330,200],[330,236]]},{w:5,p:[[410,200],[410,232]]},{w:4,p:[[290,200],[290,232]]},
  {w:6,p:[[540,230],[540,260],[920,260],[920,350]]},{w:4,p:[[600,260],[600,300]]},{w:4,p:[[650,260],[650,238]]},{w:4,p:[[580,260],[580,282]]},
@@ -311,9 +432,103 @@ const TRACES=[
  {w:3,p:[[835,487],[855,487],[855,530],[870,530]]},
  {w:3,p:[[890,530],[890,558],[910,558]]},{w:3,p:[[920,372],[920,455]]},{w:3,p:[[920,475],[920,530]]},
 ];
-const NETS=['VJ','VIN','V5','V5L','V3','GND','PL','OUT#b','OUT','QB','QC','SA'];
-const BRK=['open','burnt','dead','esd','melted','exploded','heat'];
-const SOIC_PAIRS=[['1','2'],['2','3'],['3','4'],['5','6'],['6','7'],['7','8']];
+
+/* =========================================================
+   PLACA B · TMR‑12 (temporizador 555 con relé, 12 V)
+   ========================================================= */
+const COMPS_B=[
+ {id:'J1',kind:'conn',type:'jack',fixed:true,box:[28,283,90,96],lbl:[30,276],pins:[{n:'+',x:110,y:310,net:'VJ',r:6},{n:'-',x:110,y:350,net:'VJN',r:6}],bom:'Conector DC 5,5×2,1 mm (12 V, admite cualquier polaridad)'},
+ {id:'J2',kind:'conn',type:'header',fixed:true,box:[934,393,32,64],lbl:[928,387],pins:[{n:'1',x:950,y:410,net:'LOAD',r:6,sq:1},{n:'2',x:950,y:440,net:'GND',r:6,sq:1}],bom:'Salida de carga (la conmuta el relé)'},
+ C_({id:'TP1',kind:'tp',type:'tp',fixed:true,txt:'VR',lbl:[542,128],bom:'Punto de prueba VR (tensión rectificada)'},fpTP(530,124,'VR')),
+ C_({id:'TP2',kind:'tp',type:'tp',fixed:true,txt:'9V',lbl:[842,296],bom:'Punto de prueba 9 V'},fpTP(830,292,'V9')),
+ C_({id:'TP3',kind:'tp',type:'tp',fixed:true,txt:'OUT',lbl:[272,504],bom:'Punto de prueba salida del 555',refV:'alterna 0 ↔ ≈7,3 V (periodo ≈0,7 s)'},fpTP(345,500,'OUT')),
+ C_({id:'TP4',kind:'tp',type:'tp',fixed:true,txt:'GND',lbl:[140,589],bom:'Punto de prueba GND (masa)'},fpTP(130,585,'GND')),
+ C_({id:'F1',kind:'fuse',type:'fuse',fp:'fuse',spec:['F-500m'],pkg:'tht',bom:'Fusible 500 mA rápido 5×20'},fpFuse(170,200,['VJ','VAC'])),
+ C_({id:'D1',kind:'diode',type:'do41',fp:'do41',spec:['D-4007'],pkg:'tht',polar:true,lbl:[266,176],bom:'Diodo 1N4007 (puente rectificador)'},fpDO41(300,140,true,'K',['VR','VAC'])),
+ C_({id:'D2',kind:'diode',type:'do41',fp:'do41',spec:['D-4007'],pkg:'tht',polar:true,lbl:[392,176],bom:'Diodo 1N4007 (puente rectificador)'},fpDO41(380,140,true,'K',['VR','VJN'])),
+ C_({id:'D3',kind:'diode',type:'do41',fp:'do41',spec:['D-4007'],pkg:'tht',polar:true,lbl:[266,296],bom:'Diodo 1N4007 (puente rectificador)'},fpDO41(300,260,true,'K',['VAC','GND'])),
+ C_({id:'D4',kind:'diode',type:'do41',fp:'do41',spec:['D-4007'],pkg:'tht',polar:true,lbl:[392,296],bom:'Diodo 1N4007 (puente rectificador)'},fpDO41(380,260,true,'K',['VJN','GND'])),
+ C_({id:'C1',kind:'ecap',type:'ecap',fp:'ecap',spec:['C-1000u25'],pkg:'tht',polar:true,plastic:true,lbl:[512,150],bom:'Electrolítico 1000 µF 25 V'},fpEcap(480,154,26,true,['VR','GND'])),
+ C_({id:'U1',kind:'reg',type:'to220',fp:'to220',spec:['U-7809'],pkg:'tht',mass:2.2,leak:[['OUT','GND',4700],['IN','GND',15000]],bom:'Regulador L7809 9 V (pines: IN‑GND‑OUT)'},fpTO220(620,250,['VR','GND','V9'])),
+ C_({id:'C2',kind:'ecap',type:'ecap',fp:'ecap',spec:['C-100u16','C-100u25'],pkg:'tht',polar:true,plastic:true,lbl:[754,244],bom:'Electrolítico 100 µF ≥16 V'},fpEcap(730,250,20,false,['V9','GND'])),
+ C_({id:'C3',kind:'mlcc',type:'mlcc',fp:'0603',spec:['C-100n06'],pkg:'smd',small:true,lbl:[800,354],bom:'Cerámico 100 nF 0603 (desacoplo 9 V)'},fp2('0603',790,334,true,['V9','GND'])),
+ C_({id:'R1',kind:'res',type:'resTHT',fp:'res-tht',spec:['R-1k'],pkg:'tht',lbl:[820,182],bom:'Resistencia 1 kΩ 1/4 W'},fpResTHT(780,190,['V9','PL'])),
+ C_({id:'D5',kind:'led',type:'led5',fp:'led5',spec:['LED-R5'],pkg:'tht',polar:true,plastic:true,lbl:[940,146],bom:'LED rojo 5 mm (encendido)'},fpLED5(920,150,['PL','GND'])),
+ C_({id:'U2',kind:'ic',type:'soic8',fp:'soic8',spec:['U-555'],pkg:'smd',polar:true,sensitive:true,mass:1.5,leak:[['8','1',22000]],jn:[['1','8',0.55],['1','3',0.62]],bom:'NE555 (1 GND · 2 TRIG · 3 OUT · 4 RESET · 5 CTRL · 6 THR · 7 DIS · 8 VCC)'},fpSOIC8(430,400,['GND','TH','OUT','RST','CTL','TH','DIS','V9'])),
+ C_({id:'R4',kind:'res',type:'resSMD',fp:'0603',spec:['R-10ks'],pkg:'smd',small:true,lbl:[368,378],bom:'Resistencia 10 kΩ 0603 (código 103, pull‑up de RESET)'},fp2('0603',400,380,true,['V9','RST'])),
+ C_({id:'R2',kind:'res',type:'resTHT',fp:'res-tht',spec:['R-1k'],pkg:'tht',lbl:[580,350],bom:'Resistencia 1 kΩ 1/4 W (temporización)'},fpResTHT(540,360,['V9','DIS'])),
+ C_({id:'R3',kind:'res',type:'resSMD',fp:'0603',spec:['R-10ks'],pkg:'smd',small:true,lbl:[686,438],bom:'Resistencia 10 kΩ 0603 (código 103, temporización)'},fp2('0603',675,420,true,['DIS','TH'])),
+ C_({id:'C4',kind:'ecap',type:'ecap',fp:'ecap',spec:['C-47u25'],pkg:'tht',polar:true,plastic:true,lbl:[556,520],bom:'Electrolítico 47 µF 25 V (temporización)'},fpEcap(601,524,18,true,['TH','GND'])),
+ C_({id:'C5',kind:'mlcc',type:'mlcc',fp:'0402',spec:['C-10n04'],pkg:'smd',small:true,lbl:[498,484],bom:'Cerámico 10 nF 0402 (pin CTRL)'},fp2('0402',522,446,true,['CTL','GND'])),
+ C_({id:'R5',kind:'res',type:'resSMD',fp:'0603',spec:['R-1ks'],pkg:'smd',small:true,lbl:[478,550],bom:'Resistencia 1 kΩ 0603 (código 102, base de Q1)'},fp2('0603',480,560,false,['OUT','QB'])),
+ C_({id:'Q1',kind:'bjt',type:'to92',fp:'to92',spec:['Q-2222'],pkg:'tht',sensitive:true,lbl:[600,598],bom:'Transistor 2N2222 NPN TO‑92 (pines E‑B‑C)'},fpTO92(560,590,['GND','QB','KC'])),
+ C_({id:'D6',kind:'diode',type:'do41',fp:'do41',spec:['D-4007'],pkg:'tht',polar:true,lbl:[626,540],bom:'Diodo 1N4007 (libre circulación de la bobina)'},fpDO41(650,500,true,'K',['V9','KC'])),
+ C_({id:'K1',kind:'relay',type:'relay',fp:'relay',spec:['K-9V'],pkg:'tht',plastic:true,mass:1.8,lbl:[784,540],bom:'Relé SRD‑09VDC (bobina 9 V ≈400 Ω · 1‑2 bobina · COM‑NO contacto)'},fpRelay(680,500,['V9','KC','V9','LOAD'])),
+ C_({id:'R6',kind:'res',type:'resTHT',fp:'res-tht',spec:['R-1k'],pkg:'tht',lbl:[850,580],bom:'Resistencia 1 kΩ 1/4 W'},fpResTHT(810,590,['LOAD','LD'])),
+ C_({id:'D7',kind:'led',type:'led5',fp:'led5',spec:['LED-G5'],pkg:'tht',polar:true,plastic:true,lbl:[898,528],bom:'LED verde 5 mm (carga activada)'},fpLED5(938,535,['LD','GND'])),
+];
+const TRACES_B=[
+ TR(6,[[110,310],[140,310],[140,200],[170,200]]),
+ TR(5,[[250,200],[275,200],[275,230],[300,230]]),TR(5,[[300,200],[300,260]]),
+ TR(5,[[110,350],[150,350],[150,365],[340,365],[340,230],[380,230]]),TR(5,[[380,200],[380,260]]),
+ TR(6,[[300,140],[380,140],[380,100],[590,100],[590,268],[620,268],[620,250]]),TR(5,[[469,100],[469,116]]),TR(4,[[530,100],[530,124]]),
+ TR(5,[[660,250],[660,320],[860,320]]),TR(4,[[660,320],[520,320],[520,400],[500,400]]),TR(3,[[520,320],[400,320],[400,380]]),TR(4,[[520,360],[540,360]]),
+ TR(4,[[720,320],[720,283]]),TR(3,[[790,320],[790,334]]),TR(3,[[830,320],[830,292]]),TR(4,[[780,320],[780,190]]),TR(3,[[880,190],[912,190],[912,180]]),
+ TR(4,[[700,320],[700,490],[650,490],[650,500]]),TR(4,[[688,490],[688,512]]),TR(4,[[700,490],[772,490],[772,512]]),
+ TR(3,[[430,413],[455,413],[455,426],[500,426]]),TR(3,[[500,426],[540,426],[540,470],[675,470],[675,442]]),TR(3,[[591,470],[591,494]]),
+ TR(3,[[500,413],[675,413],[675,420]]),TR(3,[[655,413],[655,360],[640,360]]),TR(3,[[500,439],[522,439],[522,446]]),
+ TR(3,[[400,402],[400,412]]),TR(3,[[400,412],[400,439],[418,439]],{b:1}),TR(3,[[418,439],[430,439]]),
+ TR(3,[[430,426],[370,426],[370,560],[480,560]]),TR(3,[[370,500],[345,500]]),TR(3,[[502,560],[574,560],[574,590]]),
+ TR(4,[[588,590],[588,606],[670,606],[670,552],[688,552]]),TR(4,[[650,560],[670,560]]),
+ TR(4,[[772,552],[810,552],[810,410],[950,410]]),TR(4,[[810,552],[810,590]]),TR(3,[[910,590],[930,590],[930,565]]),
+];
+
+/* =========================================================
+   PLACA C · SEQ‑USB (secuenciador de 4 LEDs, 5 V USB)
+   ========================================================= */
+const COMPS_C=[
+ {id:'J1',kind:'conn',type:'usbc',fixed:true,box:[24,280,64,80],lbl:[30,274],pins:[{n:'VBUS',x:100,y:300,net:'VBUS',r:6,sq:1},{n:'GND',x:100,y:340,net:'GND',r:6,sq:1}],bom:'Conector USB‑C (entrada 5 V)'},
+ C_({id:'TP1',kind:'tp',type:'tp',fixed:true,txt:'VBUS',lbl:[137,334],bom:'Punto de prueba VBUS (entrada USB)'},fpTP(125,330,'VBUS')),
+ C_({id:'TP2',kind:'tp',type:'tp',fixed:true,txt:'5V',lbl:[472,234],bom:'Punto de prueba 5 V (tras D1)'},fpTP(460,230,'V5')),
+ C_({id:'TP3',kind:'tp',type:'tp',fixed:true,txt:'3V3',lbl:[748,160],bom:'Punto de prueba 3,3 V'},fpTP(740,140,'V3')),
+ C_({id:'TP4',kind:'tp',type:'tp',fixed:true,txt:'GND',lbl:[140,589],bom:'Punto de prueba GND (masa)'},fpTP(130,585,'GND')),
+ C_({id:'F1',kind:'fuse',type:'fuse1206',fp:'1206',spec:['F-1A12'],pkg:'smd',lbl:[150,284],bom:'Fusible SMD 1206 · 1 A'},fp2('1206',150,300,false,['VBUS','VF'])),
+ C_({id:'C5',kind:'mlcc',type:'mlcc',fp:'0402',spec:['C-1u04'],pkg:'smd',small:true,lbl:[220,330],bom:'Cerámico 1 µF 0402 (entrada USB)'},fp2('0402',210,312,true,['VF','GND'])),
+ C_({id:'D1',kind:'diode',type:'sma',fp:'sma',spec:['D-SS34'],pkg:'smd',polar:true,lbl:[234,262],bom:'Schottky SS34 (protección de polaridad, en serie)'},fpSMA(270,240,['V5','VF'])),
+ C_({id:'D2',kind:'diode',type:'sma',fp:'sma',spec:['D-5A'],pkg:'smd',polar:true,lbl:[310,214],bom:'TVS SMBJ5.0A (protección de sobretensión)'},fpSMA(330,226,['V5','GND'])),
+ C_({id:'C1',kind:'ecap',type:'ecap',fp:'ecap',spec:['C-470u10'],pkg:'tht',polar:true,plastic:true,lbl:[440,282],bom:'Electrolítico 470 µF 10 V'},fpEcap(410,262,24,true,['V5','GND'])),
+ C_({id:'L1',kind:'ind',type:'ind',fp:'0805',spec:['L-10u08'],pkg:'smd',small:true,lbl:[494,188],bom:'Inductor 10 µH 0805 (filtro)'},fp2('0805',500,200,false,['V5','V5F'])),
+ C_({id:'C2',kind:'mlcc',type:'mlcc',fp:'0805',spec:['C-10u08'],pkg:'smd',small:true,lbl:[572,230],bom:'Cerámico 10 µF 0805 (entrada LDO)'},fp2('0805',560,212,true,['V5F','GND'])),
+ C_({id:'U1',kind:'reg',type:'sot223',fp:'sot223',spec:['U-1117-33'],pkg:'smd',sensitive:true,mass:1.6,leak:[['2','1',6800],['3','1',22000]],lbl:[676,198],bom:'LDO AMS1117‑3.3 (1 GND · 2 OUT · 3 IN · TAB OUT)'},fpSOT223(640,150,['GND','V3','V5F','V3'])),
+ C_({id:'C3',kind:'mlcc',type:'mlcc',fp:'0805',spec:['C-10u08'],pkg:'smd',small:true,lbl:[712,142],bom:'Cerámico 10 µF 0805 (salida LDO)'},fp2('0805',700,124,true,['V3','GND'])),
+ C_({id:'R6',kind:'res',type:'resSMD',fp:'0603',spec:['R-220s'],pkg:'smd',small:true,lbl:[812,128],bom:'Resistencia 220 Ω 0603 (código 221)'},fp2('0603',800,140,false,['V3','PL'])),
+ C_({id:'D7',kind:'led',type:'led0805',fp:'led0805',spec:['LED-R0805'],pkg:'smd',polar:true,small:true,lbl:[866,160],bom:'LED rojo 0805 (encendido)'},fp2('0805',852,142,true,['PL','GND'],['A','K'])),
+ C_({id:'C4',kind:'mlcc',type:'mlcc',fp:'0402',spec:['C-100n04'],pkg:'smd',small:true,lbl:[680,366],bom:'Cerámico 100 nF 0402 (desacoplo U2)'},fp2('0402',670,350,true,['V3','GND'])),
+ C_({id:'U2',kind:'ic',type:'soic8',fp:'soic8',spec:['U-SEQ'],pkg:'smd',polar:true,sensitive:true,mass:1.5,leak:[['8','4',30000]],jn:[['4','8',0.52],['4','1',0.62],['4','2',0.6],['4','3',0.6],['4','5',0.6],['4','6',0.6]],bom:'SEQ‑4 programado (1 BTN · 2,3,5,6 LED1‑4 · 4 GND · 7 NC · 8 VCC)'},fpSOIC8(560,400,['BTN','LK1','LK2','GND','LK3','LK4','NC7','V3'])),
+ C_({id:'R1',kind:'res',type:'resSMD',fp:'0603',spec:['R-10ks'],pkg:'smd',small:true,lbl:[508,372],bom:'Resistencia 10 kΩ 0603 (código 103, pull‑up del pulsador)'},fp2('0603',500,354,true,['V3','BTN'])),
+ C_({id:'SW1',kind:'btn',type:'btn6',fp:'btn6',spec:['SW-6'],pkg:'tht',plastic:true,lbl:[392,340],bom:'Pulsador táctil 6×6 mm (pausa)'},fpBtn(400,350,['GND','BTN'])),
+ C_({id:'D3',kind:'led',type:'led0805',fp:'led0805',spec:['LED-R0805'],pkg:'smd',polar:true,small:true,lbl:[394,516],bom:'LED rojo 0805 (secuencia 1)'},fp2('0805',420,500,true,['LK1','LA1'],['K','A'])),
+ C_({id:'D4',kind:'led',type:'led0805',fp:'led0805',spec:['LED-G0805'],pkg:'smd',polar:true,small:true,lbl:[444,516],bom:'LED verde 0805 (secuencia 2)'},fp2('0805',470,500,true,['LK2','LA2'],['K','A'])),
+ C_({id:'D5',kind:'led',type:'led0805',fp:'led0805',spec:['LED-R0805'],pkg:'smd',polar:true,small:true,lbl:[694,516],bom:'LED rojo 0805 (secuencia 3)'},fp2('0805',720,500,true,['LK3','LA3'],['K','A'])),
+ C_({id:'D6',kind:'led',type:'led0805',fp:'led0805',spec:['LED-G0805'],pkg:'smd',polar:true,small:true,lbl:[744,516],bom:'LED verde 0805 (secuencia 4)'},fp2('0805',770,500,true,['LK4','LA4'],['K','A'])),
+ C_({id:'R2',kind:'res',type:'resSMD',fp:'0603',spec:['R-220s'],pkg:'smd',small:true,lbl:[394,572],bom:'Resistencia 220 Ω 0603 (código 221)'},fp2('0603',420,556,true,['LA1','V5'])),
+ C_({id:'R3',kind:'res',type:'resSMD',fp:'0603',spec:['R-220s'],pkg:'smd',small:true,lbl:[444,572],bom:'Resistencia 220 Ω 0603 (código 221)'},fp2('0603',470,556,true,['LA2','V5'])),
+ C_({id:'R4',kind:'res',type:'resSMD',fp:'0603',spec:['R-220s'],pkg:'smd',small:true,lbl:[694,572],bom:'Resistencia 220 Ω 0603 (código 221)'},fp2('0603',720,556,true,['LA3','V5'])),
+ C_({id:'R5',kind:'res',type:'resSMD',fp:'0603',spec:['R-220s'],pkg:'smd',small:true,lbl:[744,572],bom:'Resistencia 220 Ω 0603 (código 221)'},fp2('0603',770,556,true,['LA4','V5'])),
+];
+const TRACES_C=[
+ TR(6,[[100,300],[150,300]]),TR(3,[[125,300],[125,330]]),
+ TR(6,[[180,300],[270,300],[270,280]]),TR(3,[[210,300],[210,312]]),
+ TR(6,[[270,240],[270,200],[500,200]]),TR(4,[[330,200],[330,226]]),TR(4,[[399,200],[399,226]]),TR(3,[[460,200],[460,230]]),
+ TR(4,[[360,200],[360,596],[770,596]]),TR(3,[[420,596],[420,578]]),TR(3,[[470,596],[470,578]]),TR(3,[[720,596],[720,578]]),TR(3,[[770,596],[770,578]]),
+ TR(5,[[520,200],[600,200],[600,250],[660,250],[660,208]]),TR(3,[[560,200],[560,212]]),
+ TR(5,[[640,150],[640,110],[800,110]]),TR(3,[[700,110],[700,124]]),TR(3,[[740,110],[740,140]]),TR(3,[[800,110],[800,140]]),
+ TR(4,[[780,110],[780,340],[500,340],[500,354]]),TR(3,[[645,340],[645,400],[630,400]]),TR(3,[[670,340],[670,350]]),
+ TR(3,[[822,140],[852,140]]),
+ TR(3,[[560,400],[500,400],[500,376]]),TR(3,[[500,400],[450,400],[450,386],[436,386]]),
+ TR(3,[[560,413],[420,413],[420,500]]),TR(3,[[560,426],[470,426],[470,500]]),TR(3,[[630,439],[720,439],[720,500]]),TR(3,[[630,426],[770,426],[770,500]]),
+ TR(3,[[420,520],[420,556]]),TR(3,[[470,520],[470,556]]),TR(3,[[720,520],[720,556]]),TR(3,[[770,520],[770,556]]),
+];
 
 /* =========================================================
    NIVELES
@@ -362,7 +577,7 @@ const LEVELS=[
  {title:'Placa mojada',diff:4,skills:['Corrosión','Pistas rotas','Rasqueta','Cable puente','Máscara UV'],
   brief:'«Se me mojó con agua del aire acondicionado. Funciona pero el LED verde no parpadea.»',
   learn:'Limpiar corrosión, localizar una pista cortada y repararla con cable puente fijado con máscara UV.',
-  setup(S){S.c.R3.corroded=true;S.c.Q1.corroded=true;S.traceBreak={net:'OUT',pins:['R3.1'],scraped:false};},
+  setup(S){S.c.R3.corroded=true;S.c.Q1.corroded=true;S.traceBreak={net:'OUT',pins:['R3.1'],scraped:false,scrapeAt:['U3','R3'],mark:[856,512],desc:'Microfisura en la pista que va del pin 5 de U3 hacia R3: el cobre está cortado.'};},
   hints:['Inspecciona: ¿restos verdes/blanquecinos? Límpialos con alcohol isopropílico y cepillo.','Mide continuidad entre el pin 5 de U3 y el pin 1 de R3: según el esquema están en la misma pista (OUT).','La pista OUT está cortada. Raspa la máscara con la rasqueta (sobre U3 o R3), suelda un cable puente de U3‑5 a R3‑1 y fíjalo con el lápiz de máscara UV.']},
  {title:'Microsoldadura 0402',diff:4,skills:['Corto en 3,3 V','Componentes 0402','Caudal de aire'],
   brief:'«El LED rojo luce pero el verde no. La fuente marca mucho consumo.»',
@@ -424,7 +639,94 @@ const LEVELS=[
   learn:'Reparar por etapas: entrada, 5 V, 3,3 V y señal. Mide después de cada arreglo.',
   setup(S){S.c.F1.fault='open';S.c.C1.fault='short';S.c.L1.fault='open';S.c.Q1.fault='open';S.bridges.push({id:'U3',a:'5',b:'6'});},
   hints:['Trabaja por etapas. Empieza por la entrada: hay un fusible abierto y algo que lo fundió.','El corto de VIN está en C1. Con la entrada reparada, compara 5 V y 3,3 V, y mira qué hay entre medias.','Son cinco averías: F1 abierto, C1 en corto, L1 abierto, un puente entre los pines 5 y 6 de U3 y Q1 abierto.']},
+
+ /* ---------- PLACA B · TMR‑12 ---------- */
+ {board:'B',title:'El relé no hace clic',diff:2,skills:['Placa nueva','Relés','Transistor TO‑92','Bomba desoldadora'],
+  brief:'«Es el temporizador del riego. El LED rojo luce, pero el relé ya no hace clic y la bomba no arranca.»',
+  learn:'Una placa nueva: rectificador, regulador de 9 V, temporizador 555 y un relé. Seguirás la señal del 555 hasta el relé y cambiarás un transistor de inserción.',
+  setup(S){S.c.Q1.fault='open';},
+  hints:['Es otra placa: abre 📐 Esquema antes de nada. Mide TP3 (salida del 555, negra en GND): si alterna, el temporizador funciona.','La señal pasa por R5 hasta la base de Q1. Sin alimentación, modo diodo en Q1: roja en B y negra en E, luego en C → ≈0,6‑0,7 V.','Q1 está abierto. Es THT: bomba desoldadora, pinzas, un 2N2222 (NPN, TO‑92), estaño, soldador y recorta las patas.']},
+ {board:'B',title:'El fusible salta otra vez',diff:3,skills:['Puente rectificador','Cortocircuitos','Diodos THT'],
+  brief:'«Cambié el fusible y, en cuanto la enchufé, se volvió a fundir.»',
+  learn:'Cómo funciona un puente rectificador de cuatro diodos y cómo localizar el que está en corto antes de poner otro fusible.',
+  setup(S){S.c.F1.fault='open';S.c.D3.fault='short';},
+  hints:['F1 está abierto, pero un fusible no se funde solo. Sin alimentación, mide la resistencia entre la pata 2 de F1 y TP4 (GND).','Casi 0 Ω: hay un corto en el puente (D1‑D4). Modo diodo en cada diodo: uno marcará casi 0 en los dos sentidos. También puedes cambiar F1, alimentar con límite bajo y usar alcohol.','D3 está en corto. Cámbialo por un 1N4007 con la banda (cátodo) hacia el lado marcado en la serigrafía, y pon un fusible de 500 mA.']},
+ {board:'B',title:'Va a cámara lenta',diff:2,skills:['Temporizador 555','Valores impresos','Comparar con la BOM'],
+  brief:'«Después de una reparación, el relé tarda muchísimo en cambiar. Antes hacía clic‑clac rápido.»',
+  learn:'El periodo de un 555 depende de R2, R3 y C4: una pieza sana con el valor equivocado lo cambia todo.',
+  setup(S){S.c.C4.part='C-470u25';S.c.C4.residue=true;},
+  hints:['Cuenta cuánto tarda D7 en cambiar. ¿Qué piezas fijan el tiempo de un 555? Míralo en el esquema.','Periodo ≈ 0,693 × (R2 + 2·R3) × C4. Mide R2 y R3, y lee el valor impreso en C4.','C4 es de 470 µF y debe ser de 47 µF 25 V. Con diez veces más capacidad, el relé va diez veces más lento.']},
+ {board:'B',title:'El transistor que no dura',diff:4,skills:['Diodo de libre circulación','Causa raíz','Bobinas'],
+  brief:'«Cambié el transistor y funcionó unos segundos. Luego el relé dejó de hacer clic otra vez.»',
+  learn:'Una bobina que se desconecta genera un pico de tensión. Sin su diodo de protección, el transistor que la maneja acaba muriendo.',
+  setup(S){S.c.Q1.fault='dead';Object.assign(S.c.D6,{present:false,soldered:false,padState:'dirty'});},
+  hints:['Q1 está quemado, pero algo lo mata. Compara la placa con la BOM: ¿falta alguna pieza?','D6 no está: solo quedan sus pads con estaño viejo. Ese diodo absorbe el pico de la bobina del relé cada vez que Q1 se corta.','Limpia los pads de D6 con malla + flux, monta un 1N4007 con la banda hacia el lado de 9 V (como la serigrafía) y cambia Q1 por un 2N2222.']},
+ {board:'B',title:'La bomba no se apaga',diff:3,skills:['Relés','Continuidad','Desoldar THT grande'],
+  brief:'«La bomba de riego se queda encendida todo el rato, aunque el temporizador parece que sigue haciendo algo.»',
+  learn:'Contactos de relé soldados entre sí por un arco eléctrico.',
+  setup(S){S.c.K1.fault='welded';},
+  hints:['D7 (carga) luce siempre. ¿Conmuta el transistor? Mide el colector de Q1: debería alternar entre ≈9 V y ≈0 V.','Q1 conmuta y la bobina recibe tensión. Sin alimentación, continuidad entre COM y NO de K1: en reposo no deberían tocarse.','Los contactos de K1 están pegados. Desuelda el relé (4 patas, bomba desoldadora) y monta uno de 9 V (SRD‑09VDC).']},
+ {board:'B',title:'El 555 no oscila',diff:4,skills:['555','Medir pin a pin','Cerámicos 0402'],
+  brief:'«El LED rojo luce pero el relé no hace nada. Ya me cambiaron el transistor y el relé, y sigue igual.»',
+  learn:'Revisar un integrado midiendo cada pin y comparando con lo que debería haber.',
+  setup(S){S.c.C5.fault='short';},
+  hints:['Mide la salida del 555 (TP3) y después sus pines: VCC (8), RESET (4) y CTRL (5).','El pin 5 (CTRL) debería estar a unos 6 V y está a 0 V. Sin alimentación, mide la resistencia del pin 5 a GND.','C5 (10 nF 0402) está en corto. Flux, aire caliente con caudal bajo, pinzas, malla + flux y un 10 nF 0402 nuevo.']},
+ {board:'B',title:'Antes de enchufar (relé)',diff:3,skills:['Inspección previa','Polaridad de diodos','Causa raíz'],
+  brief:'«En otro taller le cambiaron "un diodo" porque el relé hacía cosas raras. No me he atrevido a enchufarla.»',
+  learn:'Un diodo de protección montado al revés es un cortocircuito en cuanto el transistor conduce.',
+  setup(S){S.c.D6.orient=1;S.c.D6.residue=true;},
+  hints:['No la alimentes todavía. Los restos de flux señalan qué diodo cambiaron.','Compara la banda de D6 con la de la serigrafía: la banda (cátodo) debe ir hacia el lado de 9 V.','D6 está al revés: cuando Q1 conduce, los 9 V pasan directos por D6 y Q1. Desuelda D6 y móntalo con la banda como en la serigrafía.']},
+ {board:'B',title:'Examen: temporizador',diff:5,skills:['Cinco averías','Causa raíz','Todo lo aprendido'],
+  brief:'«La conectaron a un adaptador estropeado y luego alguien intentó arreglarla. Ahora no hace nada.»',
+  learn:'Reparar por etapas: entrada, 9 V, temporizador, transistor y relé, midiendo después de cada arreglo.',
+  setup(S){S.c.F1.fault='open';S.c.D3.fault='short';S.c.C2.fault='bulged';S.c.R5.part='R-22s';S.c.K1.fault='open';},
+  hints:['Empieza por la entrada: el fusible está abierto y algo lo fundió.','El corto está en el puente rectificador. Cuando tengas 9 V, revisa los electrolíticos y compara las resistencias con la BOM antes de dejar que Q1 conduzca.','Son cinco: F1 abierto, D3 en corto, C2 hinchado, R5 de 22 Ω (debe ser 1 kΩ, código 102) y la bobina de K1 abierta (mide ≈400 Ω entre sus pines 1 y 2).']},
+
+ /* ---------- PLACA C · SEQ‑USB ---------- */
+ {board:'C',title:'Falta un LED en la secuencia',diff:2,skills:['Placa nueva (5 V)','Modo diodo','LED SMD'],
+  brief:'«Las luces van pasando una tras otra, pero en una de ellas no se enciende nada.»',
+  learn:'Una placa USB de 5 V con un micro que enciende cuatro LEDs por turnos. Diagnosticarás un LED SMD dentro de la secuencia.',
+  setup(S){S.c.D5.fault='open';},
+  hints:['¡Esta placa va a 5 V! La fuente ya está ajustada: no la subas. Fíjate en qué LED se salta la secuencia.','Sin alimentación, modo diodo en cada LED (roja en A, negra en K) y compara con los demás.','D5 está abierto. Flux, aire caliente con caudal bajo, pinzas, malla + flux y un LED rojo 0805 con la marca hacia el lado K de la serigrafía.']},
+ {board:'C',title:'Se queda congelada',diff:3,skills:['Resistencia pull‑up','Entradas digitales','SMD 0603'],
+  brief:'«Se enciende la primera luz y ahí se queda. No avanza nunca.»',
+  learn:'Una entrada sin su resistencia pull‑up queda a 0 V y el micro cree que el botón está pulsado.',
+  setup(S){S.c.R1.fault='open';},
+  hints:['El micro funciona (enciende D3), pero está en pausa. ¿Qué la provoca? Mira en el esquema el pulsador SW1.','Mide el pin 1 de U2 (BTN): con el pulsador suelto debería haber 3,3 V. Puedes pulsar SW1 con ✋ para ver la diferencia.','R1 (10 kΩ, código 103) está abierta. Cámbiala por una de 10 kΩ 0603.']},
+ {board:'C',title:'Le puse un cargador de 12 V',diff:3,skills:['TVS','Fusible SMD','Sobretensión'],
+  brief:'«Usé por error el cargador de 12 V del portátil. Hizo un chasquido y ya no se enciende nada.»',
+  learn:'Cómo protege un TVS una entrada USB y por qué hay que cambiarlo después de que actúe.',
+  setup(S){S.c.F1.fault='open';S.c.D2.fault='short';},
+  hints:['Mide TP1 (VBUS) y TP2 (5 V). Luego, sin alimentación, la continuidad de F1 (es SMD: no se ve por dentro).','Antes de cambiar el fusible, mide la resistencia de TP2 a GND sin alimentación.','D2 (TVS SMBJ5.0A) se sacrificó, quedó en corto y fundió F1. Cambia los dos. ¡Alimenta siempre a 5 V!']},
+ {board:'C',title:'El LED que se vuelve a quemar',diff:4,skills:['Ley de Ohm','Códigos SMD','Causa raíz'],
+  brief:'«El tercer LED se fundió. Lo cambié y a los dos segundos se volvió a fundir.»',
+  learn:'Antes de cambiar un LED quemado, comprueba la resistencia que limita su corriente.',
+  setup(S){S.c.D5.fault='open';S.c.R4.part='R-22s';},
+  hints:['Si un LED se quema dos veces, le llega demasiada corriente. ¿Qué resistencia limita la de D5?','Lee el código de R4 con el microscopio o mídela, y compárala con R2, R3 y R5.','R4 es de 22 Ω (código 220) y debe ser de 220 Ω (código 221). Cambia R4 primero y después D5.']},
+ {board:'C',title:'Pulsador atascado',diff:2,skills:['Pulsadores','Continuidad','THT'],
+  brief:'«Se le cayó un poco de refresco encima. Ahora la primera luz se queda fija.»',
+  learn:'Un pulsador con los contactos pegados mantiene la entrada a 0 V todo el tiempo.',
+  setup(S){S.c.SW1.fault='short';S.c.SW1.residue=true;},
+  hints:['Mide el pin 1 de U2 (BTN). ¿3,3 V o 0 V?','Sin alimentación, continuidad entre los dos pines de SW1 sin pulsarlo.','SW1 está atascado (cerrado). Desuélda con la bomba, coloca un pulsador 6×6 nuevo, suelda, recorta las patas y limpia con alcohol.']},
+ {board:'C',title:'Solo llega hasta TP1',diff:2,skills:['Diodo Schottky','Seguir la alimentación'],
+  brief:'«Al enchufar el USB no hace nada de nada. El cable y el cargador funcionan.»',
+  learn:'Un diodo en serie protege la placa contra la polaridad invertida… y también puede cortarla entera.',
+  setup(S){S.c.D1.fault='open';},
+  hints:['Mide TP1 (VBUS) y TP2 (5 V).','Hay tensión antes de D1 y no después. Sin alimentación, modo diodo en D1: roja en A, negra en K → ≈0,2‑0,4 V.','D1 (SS34) está abierto. Cámbialo con aire caliente, con la banda (cátodo) arriba, como en la serigrafía.']},
+ {board:'C',title:'Examen: secuenciador',diff:5,skills:['Cinco averías','Firmware','Inspección previa'],
+  brief:'«La compré rota en un mercadillo. Dicen que le cambiaron el micro "y algo más".»',
+  learn:'Revisar antes de alimentar y reparar por etapas: entrada, 5 V, 3,3 V, micro y entradas.',
+  setup(S){S.c.F1.fault='open';S.c.D2.fault='short';S.c.C1.orient=1;S.c.C1.residue=true;S.c.U2.part='U-SEQb';S.c.U2.residue=true;S.c.R1.fault='open';},
+  hints:['Revisa antes de alimentar: los restos de flux delatan dos piezas cambiadas. Mira bien la polaridad de C1.','Entrada: F1 abierto y D2 en corto. C1 está al revés: corrígelo antes de dar tensión o reventará.','Son cinco: F1 abierto, D2 en corto, C1 girado, U2 virgen (monta el SEQ‑4 programado) y R1 abierta.']},
 ];
+
+/* =========================================================
+   PLACA ACTIVA
+   ========================================================= */
+let BOARD=null,COMPS=[],COMP={},TRACES=[],NETS=[];
+function useBoard(id){BOARD=BOARDS[id];COMPS=BOARD.comps;COMP={};COMPS.forEach(c=>COMP[c.id]=c);TRACES=BOARD.traces;NETS=BOARD.nets;}
+const BRK=['open','burnt','dead','esd','melted','exploded','heat'];
+const SOIC_PAIRS=[['1','2'],['2','3'],['3','4'],['5','6'],['6','7'],['7','8']];
 
 /* =========================================================
    ESTADO
@@ -432,10 +734,10 @@ const LEVELS=[
 let S=null;
 function newCompState(comp){return {present:true,soldered:true,part:comp.spec?comp.spec[0]:null,orient:0,fault:null,joint:'good',coldPins:[],lifted:[],flux:false,residue:false,tinned:false,desoldered:false,padState:'ok',corroded:false,removedVia:null,longLeads:false};}
 function newState(li){
- const st={level:li,c:{},bridges:[],traceBreak:null,jumpers:[],power:{on:false,v:12,ilim:0.5},iron:330,air:{t:350,f:5},
+ const st={level:li,c:{},bridges:[],traceBreak:null,jumpers:[],power:{on:false,v:BOARD.vin,ilim:0.5},iron:330,air:{t:350,f:5},
   safety:{esd:false,goggles:false,fume:false},warned:{},tool:'hand',probes:{red:null,black:null},mm:'V',
   score:1000,pen:[],hints:0,last:null,rootV:{},tickRand:{},reset:false,time:0,caseOpen:false,screws:[1,1,1,1],
-  jumperStart:null,sel:null,heat:null,wetUntil:0,lensAlways:false,zoom:4,done:false};
+  jumperStart:null,sel:null,heat:null,wetUntil:0,lensAlways:false,zoom:4,done:false,stress:0,btnUntil:0,lastRelay:false};
  COMPS.forEach(c=>st.c[c.id]=newCompState(c));
  return st;
 }
@@ -447,7 +749,7 @@ const partOf=id=>PARTS[S.c[id].part];
 const mounted=id=>{const c=S.c[id];return c.present&&c.soldered;};
 const brk=c=>BRK.includes(c.fault);
 function pinDef(id,n){return COMP[id].pins.find(p=>p.n===n);}
-function toast(msg,type){ if(!IS_BROWSER) return; const d=document.createElement('div');d.className='t '+(type||'');d.innerHTML=msg;const box=document.getElementById('toast');box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>d.remove(),8000);}
+function toast(msg,type){ if(!IS_BROWSER) return; const d=document.createElement('div');d.className='t '+(type||'');d.innerHTML=msg;const box=document.getElementById('toast');box.appendChild(d);const mob=document.body.classList.contains('mobile');while(box.children.length>(mob?2:4))box.firstChild.remove();setTimeout(()=>d.remove(),mob?6000:8000);}
 function log(msg){ if(!S) return; S.logs=S.logs||[]; S.logs.unshift(msg); if(IS_BROWSER){const el=document.getElementById('log');el.innerHTML=S.logs.slice(0,60).map(t=>`<div>${t}</div>`).join('');}}
 function pen(pts,txt){S.score=Math.max(0,S.score-pts);S.pen.push([pts,txt]);log(`<span style="color:#f87171">−${pts}</span> ${txt}`);if(IS_BROWSER)document.getElementById('score').textContent=S.score;}
 
@@ -458,48 +760,58 @@ function ufUnion(a,b){a=ufFind(a);b=ufFind(b);if(a!==b)UF[a]=b;}
 function rawKey(id,n){const p=pinDef(id,n);const c=S.c[id];if(c.lifted.includes(n))return 'P:'+id+'.'+n;if(S.traceBreak&&S.traceBreak.pins.includes(id+'.'+n))return p.net+'#b';return p.net;}
 function buildUF(){UF={};for(const j of S.jumpers)ufUnion(rawKey(j.a.id,j.a.n),rawKey(j.b.id,j.b.n));}
 function pinNode(id,n){return ufFind(rawKey(id,n));}
-function traceOk(){return !S.traceBreak||ufFind('OUT')===ufFind('OUT#b');}
+function traceOk(){const tb=S.traceBreak;return !tb||ufFind(tb.net)===ufFind(tb.net+'#b');}
 function liftedOk(id){const c=S.c[id];return c.lifted.every(n=>ufFind('P:'+id+'.'+n)===ufFind(pinDef(id,n).net));}
 function works(id){const c=S.c[id];if(!c.present||!c.soldered)return false;if(brk(c))return false;if(!liftedOk(id))return false;if(c.joint==='cold'&&(S.tickRand[id]||0)<0.45)return false;return true;}
 function hasBridge(id,a,b){return S.bridges.some(x=>x.id===id&&((x.a===a&&x.b===b)||(x.a===b&&x.b===a)));}
+const capOk=id=>mounted(id)&&!S.c[id].fault&&S.c[id].orient===0;
 
 /* =========================================================
    SIMULACIÓN ELÉCTRICA
    ========================================================= */
 function zeroResult(){const V={};NETS.forEach(n=>V[n]=0);return {V,I:0,hot:{},lit:{},ev:[],mcu:false,blinkWorks:false,ripple:0,cc:false,vout:0};}
-function compute(v){
+function compute(v){return BOARD.compute(v);}
+/* LED alimentado por resistencia desde un raíl */
+function ledBranch(R,rid,did,rail,net){let P=0,Id=0;
+ if(works(rid)){if(works(did)&&S.c[did].orient===0&&rail>1.8){const vf=partOf(did).vf;Id=Math.max(0,(rail-vf)/partOf(rid).ohm);P=rail-Id*partOf(rid).ohm;}else P=rail;}
+ if(Id>0.05)R.ev.push(['burn',did]);
+ if(Id>0.0004)R.lit[did]=Math.min(1,Id/0.009);
+ return {P,Id};}
+/* TVS en paralelo con un raíl */
+function tvs(R,id,rail){let I=0;if(rail<=0||!mounted(id))return 0;const d=S.c[id];
+ if(d.fault==='short'){I=rail/0.3;R.hot[id]=rail*I;}
+ else if(!brk(d)){const p=partOf(id);
+  if(d.orient!==0){I=Math.max(0,(rail-0.7)/0.25);R.hot[id]=rail*I;if(I>0.1)R.ev.push(['dshort',id]);}
+  else if(rail>p.vbr){I=(rail-p.vbr)/0.3;R.hot[id]=rail*I;if(p.vbr<10&&I>0.1)R.ev.push(['dshort',id]);}}
+ return I;}
+function railShorts(R,ids,rail,src,regId,vmax){const items=ids.filter(id=>mounted(id)&&S.c[id].fault==='short');
+ if(!rail||!items.length)return {v:rail,I:0};const g=items.length/0.3;const vs=Math.min(rail,vmax/g);const I=vs*g;items.forEach(id=>R.hot[id]=vs*vs/0.3);if(regId)R.hot[regId]=(src-vs)*I;return {v:vs,I};}
+
+/* ---- Placa A ---- */
+function computeA(v){
  buildUF();
  const R=zeroResult();const w=works;
  const VJ=v;let VIN=0;
  if(w('F1'))VIN=VJ;
  let Ivin=0;
  if(VIN>0){
-  const d1=S.c.D1;
-  if(mounted('D1')){
-   if(d1.fault==='short'){const i=VIN/0.3;Ivin+=i;R.hot.D1=VIN*i;}
-   else if(!brk(d1)){
-    const p=partOf('D1');
-    if(d1.orient!==0){const i=Math.max(0,(VIN-0.7)/0.25);Ivin+=i;R.hot.D1=VIN*i;if(i>0.1)R.ev.push(['dshort','D1']);}
-    else if(VIN>p.vbr){const i=(VIN-p.vbr)/0.3;Ivin+=i;R.hot.D1=VIN*i;if(p.vbr<10&&i>0.1)R.ev.push(['dshort','D1']);}
-   }
-  }
+  Ivin+=tvs(R,'D1',VIN);
   if(mounted('C1')&&S.c.C1.fault==='short'){const i=VIN/0.4;Ivin+=i;R.hot.C1=VIN*i;}
  }
  let V5=0,Iu1=0;
  if(VIN>0&&w('U1'))V5=Math.max(0,Math.min(partOf('U1').vout,VIN-2));
  if(V5>0&&mounted('C2')&&S.c.C2.fault==='short'){const g=1/0.3;const vs=Math.min(V5,1.0/g);Iu1=vs*g;R.hot.C2=vs*Iu1;R.hot.U1=(VIN-vs)*Iu1;V5=vs;}
  const V5L=w('L1')?V5:0;
- let V3=0,Iu2=0;
+ let V3=0;
  if(V5L>0&&w('U2'))V3=Math.max(0,Math.min(partOf('U2').vout,V5L-1.1));
- if(V3>0){const items=['C3','C4','C5'].filter(id=>mounted(id)&&S.c[id].fault==='short');
-  if(items.length){const g=items.length/0.3;const vs=Math.min(V3,0.9/g);Iu2=vs*g;items.forEach(id=>R.hot[id]=vs*vs/0.3);R.hot.U2=(V5L-vs)*Iu2;V3=vs;}}
- const capOk=id=>mounted(id)&&!S.c[id].fault&&S.c[id].orient===0;
+ const sh=railShorts(R,['C3','C4','C5'],V3,V5L,'U2',0.9);V3=sh.v;const Iu2=sh.I;
  if(V5>1){if(!capOk('C2'))R.ripple+=0.35;if(!capOk('C1'))R.ripple+=0.12;}
  let mcu=false;
  if(w('U3')&&V3>1){
+  const pu=partOf('U3');
   if(S.c.U3.orient!==0)R.ev.push(['icrev','U3']);
   else if(V3>3.8)R.ev.push(['overv','U3']);
-  else if(V3>=2.9&&partOf('U3').prog)mcu=!(R.ripple>0.3&&S.reset);
+  else if(V3>=2.9&&pu.mcu&&pu.prog)mcu=!(R.ripple>0.3&&S.reset);
  }
  R.mcu=mcu;
  const outHigh=(mcu&&!hasBridge('U3','5','6'))?V3:0;
@@ -522,37 +834,185 @@ function compute(v){
  if(on.Id3>0.05)R.ev.push(['burn','D3']);
  R.blinkWorks=on.Id3>0.001;
  if(now.Id3>0.001)R.lit.D3=Math.min(1,now.Id3/0.008);
- let PL=0,Id2=0;
- if(w('R1')){if(w('D2')&&S.c.D2.orient===0&&V5>1.8){const vf=partOf('D2').vf;Id2=Math.max(0,(V5-vf)/partOf('R1').ohm);PL=V5-Id2*partOf('R1').ohm;}else PL=V5;}
- if(Id2>0.05)R.ev.push(['burn','D2']);
- if(Id2>0.0004)R.lit.D2=Math.min(1,Id2/0.009);
+ const L2=ledBranch(R,'R1','D2',V5);
  for(const [id,rail] of [['C1',VIN],['C2',V5]]){const c=S.c[id];if(mounted(id)&&!c.fault&&rail>1.5){if(c.orient!==0)R.ev.push(['explode',id]);else if(partOf(id).v<rail)R.ev.push(['bulge',id]);}}
  const Iq=(VIN>0&&w('U1')?0.005:0)+(V5L>0&&w('U2')?0.005:0)+(V3>2?(mcu?0.006:0.002):0);
- R.I=VIN>0?Ivin+Iu1+Iu2+Id2+now.Id3+now.Ib+Iq:0;
- R.V={VJ,VIN,V5,V5L,V3,GND:0,PL,'OUT#b':now.OUTB,OUT:phase?outHigh:0,QB:now.QB,QC:now.QC,SA:now.SA};
+ R.I=VIN>0?Ivin+Iu1+Iu2+L2.Id+now.Id3+now.Ib+Iq:0;
+ R.V={VJ,VIN,V5,V5L,V3,GND:0,PL:L2.P,'OUT#b':now.OUTB,OUT:phase?outHigh:0,QB:now.QB,QC:now.QC,SA:now.SA};
  return R;
 }
+function checksA(r){const iss=[];
+ if(Math.abs(r.V.V5-5)>0.25)iss.push(`La línea de 5 V mide ${r.V.V5.toFixed(2)} V.`);
+ if(Math.abs(r.V.V3-3.3)>0.15)iss.push(`La línea de 3,3 V mide ${r.V.V3.toFixed(2)} V.`);
+ if(!r.lit.D2||r.lit.D2<0.3)iss.push('El LED de encendido D2 no luce (o luce muy débil).');
+ if(!r.blinkWorks)iss.push('El LED de estado D3 no parpadea.');
+ if(r.ripple>0.3)iss.push('Hay ruido en 5 V: el micro se reinicia de vez en cuando.');
+ return iss;}
+
+/* ---- Placa B: puente rectificador + 7809 + 555 + relé ---- */
+function computeB(v){
+ buildUF();const R=zeroResult();const w=works;
+ const fwd=id=>w(id)&&S.c[id].orient===0&&S.c[id].fault!=='short';
+ const shorted=id=>mounted(id)&&S.c[id].fault==='short';
+ const revd=id=>w(id)&&S.c[id].orient!==0&&S.c[id].fault!=='short';
+ const pass=id=>shorted(id)?0:fwd(id)?partOf(id).vf+0.08:null;
+ const Vs=v,fOk=w('F1'),ret=pass('D4'),d1=pass('D1');
+ let VJN=0,VJ=Vs,VAC=0,VR=0,Ivin=0;
+ if(ret!==null){VJN=-ret;VJ=Vs-ret;}
+ VAC=fOk?VJ:0;
+ const live=fOk&&ret!==null&&Vs>0;
+ if(live){
+  if(shorted('D3')||revd('D3')){const i=Math.max(0,(VAC-(shorted('D3')?0:0.7))/0.3);Ivin+=i;R.hot.D3=VAC*i;}
+  if(d1!==null){
+   VR=Math.max(0,VAC-d1);
+   if(shorted('D2')||revd('D2')){const i=Math.max(0,(VR-VJN-(shorted('D2')?0:0.7))/0.3);Ivin+=i;R.hot.D2=(VR-VJN)*i;}
+   if(mounted('C1')&&S.c.C1.fault==='short'){const i=VR/0.4;Ivin+=i;R.hot.C1=VR*i;}
+  }
+ }
+ let V9=0;
+ if(VR>0&&w('U1'))V9=Math.max(0,Math.min(partOf('U1').vout,VR-1.5));
+ const sh=railShorts(R,['C2','C3'],V9,VR,'U1',1.0);V9=sh.v;const Iu1=sh.I;
+ if(V9>1){if(!capOk('C2'))R.ripple+=0.35;if(!capOk('C1'))R.ripple+=0.15;}
+ const L5=ledBranch(R,'R1','D5',V9);
+ // temporizador 555
+ let osc=false,T=0,duty=0.5,OUTH=0,CTL=0,TH=0,DIS=0;const RST=w('R4')?V9:0;
+ const c5s=shorted('C5');
+ if(w('U2')&&V9>3){
+  const u=partOf('U2');
+  if(S.c.U2.orient!==0)R.ev.push(['icrev','U2']);
+  else if(u.timer){
+   CTL=c5s?0:V9*2/3;
+   const c4=S.c.C4;const c4ok=mounted('C4')&&!['open','exploded','melted','short'].includes(c4.fault);
+   const C=c4ok?partOf('C4').uf*(c4.fault==='bulged'?0.02:1)*(c4.orient===0?1:0.5):0;
+   if(RST>2&&!c5s&&w('R2')&&w('R3')&&C>0&&!(R.ripple>0.3&&S.reset)){
+    osc=true;const r2=partOf('R2').ohm,r3=partOf('R3').ohm;T=0.693*(r2+2*r3)*C*1e-6;duty=(r2+r3)/(r2+2*r3);OUTH=Math.max(0,V9-1.7);
+   }
+  }
+ }
+ const Tms=Math.max(T*1000,20);
+ const phase=osc&&((S.time%Tms)<Tms*duty);
+ TH=osc?V9*(phase?0.58:0.42):0;DIS=osc?(phase?V9*0.9:0.05):(w('R2')?V9:0);
+ const stage=outv=>{
+  let QB=0,Ib=0,qOn=false,Icoil=0,KC=0,closed=false,Ic=0;
+  const q=mounted('Q1')?partOf('Q1'):null;const qok=w('Q1')&&q.npn;
+  if(w('R5')){if(qok&&outv>0.75){Ib=(outv-0.7)/partOf('R5').ohm;QB=0.7;qOn=true;}else QB=qok?Math.min(outv,0.65):outv;}
+  const k=S.c.K1,kok=w('K1'),kp=mounted('K1')?partOf('K1'):null;
+  if(qOn){if(kok)Icoil=Math.min((V9-0.1)/kp.coilR,Ib*150);KC=0.08;}else KC=kok?V9:0;
+  Ic=Icoil+(qOn&&revd('D6')?Math.max(0,(V9-0.8)/0.5):0);
+  closed=(kok&&Icoil*kp.coilR>=kp.coil*0.75)||(mounted('K1')&&k.fault==='welded');
+  const LOAD=closed?V9:0;let LD=0,Id7=0;
+  if(w('R6')){if(w('D7')&&S.c.D7.orient===0&&LOAD>1.8){Id7=Math.max(0,(LOAD-partOf('D7').vf)/partOf('R6').ohm);LD=LOAD-Id7*partOf('R6').ohm;}else LD=LOAD;}
+  return {QB,Ib,qOn,Icoil,KC,closed,LOAD,LD,Id7,Ic};
+ };
+ const on=stage(OUTH),off=stage(0),now=phase?on:off;
+ if(on.Ib>0.05||on.Ic>0.6)R.ev.push(['burn','Q1']);
+ if(on.Ic>0.6)R.hot.D6=V9*on.Ic;
+ if(mounted('K1')&&on.Icoil>0&&V9>partOf('K1').coil*1.6)R.ev.push(['coil','K1']);
+ if(on.Id7>0.05)R.ev.push(['burn','D7']);
+ if(now.Id7>0.0004)R.lit.D7=Math.min(1,now.Id7/0.009);
+ for(const [id,rail] of [['C1',VR],['C2',V9],['C4',osc?V9*0.5:0]]){const c=S.c[id];if(mounted(id)&&!c.fault&&rail>1.5){if(c.orient!==0)R.ev.push(['explode',id]);else if(partOf(id).v<rail)R.ev.push(['bulge',id]);}}
+ R.osc=osc;R.period=T;R.relay=now.closed;
+ R.spike=osc&&on.Icoil>0&&!fwd('D6');
+ R.blinkWorks=osc&&on.closed&&!off.closed&&on.Id7>0.002;
+ R.stuck=on.closed&&off.closed;
+ const Iq=(VR>0&&w('U1')?0.005:0)+(osc?0.006:(V9>3&&w('U2')?0.003:0))+(c5s&&V9>3?V9/5000:0);
+ R.I=live?Ivin+Iu1+L5.Id+now.Ic+now.Ib+now.Id7+Iq:0;
+ R.V={VJ,VJN,VAC,VR,GND:0,V9,PL:L5.P,TH,DIS,CTL,RST,OUT:phase?OUTH:0,QB:now.QB,KC:now.KC,LOAD:now.LOAD,LD:now.LD};
+ return R;
+}
+function checksB(r){const iss=[];
+ if(r.V.VR<9.5)iss.push(`La tensión rectificada (TP1) mide ${r.V.VR.toFixed(2)} V: debería estar sobre 10,5 V.`);
+ if(Math.abs(r.V.V9-9)>0.4)iss.push(`La línea de 9 V mide ${r.V.V9.toFixed(2)} V.`);
+ if(!r.lit.D5||r.lit.D5<0.3)iss.push('El LED de encendido D5 no luce (o luce muy débil).');
+ if(r.stuck)iss.push('El LED de carga D7 se queda siempre encendido: la carga nunca se desconecta.');
+ else if(!r.blinkWorks)iss.push('El relé no conmuta: el LED de carga D7 no parpadea.');
+ else if(r.period<0.45||r.period>1.1)iss.push(`El relé conmuta demasiado ${r.period>1.1?'despacio':'rápido'}: periodo ≈ ${r.period.toFixed(2).replace('.',',')} s (debería ser ≈ 0,7 s).`);
+ if(r.ripple>0.3)iss.push('Hay ruido en 9 V: el temporizador se descontrola de vez en cuando.');
+ if(r.blinkWorks&&!works('D6'))iss.push('Falta la protección de la bobina (D6): Q1 no durará.');
+ return iss;}
+function onTickB(r){
+ if(r.spike&&works('Q1')){S.stress=(S.stress||0)+1;
+  if(S.stress===6)toast('⚠ Se oye un chasquido raro en Q1 cada vez que el relé se suelta…','warn');
+  if(S.stress>30){S.c.Q1.fault='dead';S.stress=0;toast('🔥 Q1 se ha quemado: sin el diodo de libre circulación D6, el pico de tensión de la bobina al cortarse lo ha destruido.','bad');pen(60,'Q1 destruido por el pico de la bobina (falta D6)');}}
+}
+
+/* ---- Placa C: USB 5 V + SS34 + TVS + AMS1117 + secuenciador ---- */
+const CH_C=[['D3','R2','LK1','LA1'],['D4','R3','LK2','LA2'],['D5','R4','LK3','LA3'],['D6','R5','LK4','LA4']];
+function computeC(v){
+ buildUF();const R=zeroResult();const w=works;
+ const VBUS=v,fOk=w('F1');const VF=fOk?VBUS:0;let Ivin=0;
+ if(VF>0&&mounted('C5')&&S.c.C5.fault==='short'){const i=VF/0.3;Ivin+=i;R.hot.C5=VF*i;}
+ const d1=S.c.D1;let V5=0;
+ if(VF>0){if(mounted('D1')&&d1.fault==='short')V5=VF;else if(w('D1')&&d1.orient===0)V5=Math.max(0,VF-partOf('D1').vf);}
+ let I5=tvs(R,'D2',V5);
+ if(V5>0&&mounted('C1')&&S.c.C1.fault==='short'){const i=V5/0.4;I5+=i;R.hot.C1=V5*i;}
+ const V5F0=w('L1')?V5:0;
+ if(V5F0>0&&mounted('C2')&&S.c.C2.fault==='short'){const i=V5F0/0.3;I5+=i;R.hot.C2=V5F0*i;}
+ const V5F=(mounted('C2')&&S.c.C2.fault==='short')?0:V5F0;
+ if(I5>0.2)R.hot.D1=I5*0.4;
+ let V3=0;
+ if(V5F>0&&w('U1'))V3=Math.max(0,Math.min(partOf('U1').vout,V5F-1.1));
+ const sh=railShorts(R,['C3','C4'],V3,V5F,'U1',0.9);V3=sh.v;const Iu1=sh.I;
+ if(V5>1){if(!capOk('C1'))R.ripple+=0.35;}
+ const L7=ledBranch(R,'R6','D7',V3);
+ let mcuOk=false;
+ if(w('U2')&&V3>1){const u=partOf('U2');
+  if(S.c.U2.orient!==0)R.ev.push(['icrev','U2']);
+  else if(V3>3.8)R.ev.push(['overv','U2']);
+  else if(V3>=2.9&&u.seq&&u.prog)mcuOk=!(R.ripple>0.3&&S.reset);}
+ const pressed=(S.btnUntil||0)>S.time;
+ const swShort=mounted('SW1')&&S.c.SW1.fault==='short';
+ const BTN=(swShort||pressed)?0:(w('R1')?V3:0);
+ const run=mcuOk&&BTN>2;
+ const step=run?Math.floor(S.time/250)%4:0;
+ const chan=(k,low)=>{const [d,r]=CH_C[k];let K=0,A=0,Id=0;
+  const rok=w(r),dok=w(d)&&S.c[d].orient===0;
+  if(rok)A=V5;
+  if(mcuOk){const pin=low?0:V3;K=pin;if(rok&&dok){const vf=partOf(d).vf;Id=Math.max(0,(V5-vf-pin)/partOf(r).ohm);A=V5-Id*partOf(r).ohm;}}
+  return {K,A,Id};};
+ const onCh=[0,1,2,3].map(k=>chan(k,true)),nowCh=[0,1,2,3].map(k=>chan(k,k===step));
+ let Iled=0;
+ CH_C.forEach(([d],k)=>{if(onCh[k].Id>0.05)R.ev.push(['burn',d]);const i=nowCh[k].Id;Iled+=i;if(i>0.0004)R.lit[d]=Math.min(1,i/0.008);});
+ for(const [id,rail] of [['C1',V5]]){const c=S.c[id];if(mounted(id)&&!c.fault&&rail>1.5){if(c.orient!==0)R.ev.push(['explode',id]);else if(partOf(id).v<rail)R.ev.push(['bulge',id]);}}
+ R.mcu=mcuOk;R.run=run;R.chOk=onCh.map(c=>c.Id>0.002);R.blinkWorks=run&&R.chOk.every(x=>x);
+ const Iq=(V5F>0&&w('U1')?0.005:0)+(mcuOk?0.008:(V3>2&&w('U2')?0.002:0))+(BTN<1&&w('R1')?V3/10000:0);
+ R.I=VF>0?Ivin+I5+Iu1+L7.Id+Iled+Iq:0;
+ R.V={VBUS,VF,V5,V5F,V3,GND:0,BTN,PL:L7.P};
+ CH_C.forEach(([,,kn,an],k)=>{R.V[kn]=nowCh[k].K;R.V[an]=nowCh[k].A;});
+ return R;
+}
+function checksC(r){const iss=[];
+ if(Math.abs(r.V.V5-4.62)>0.3)iss.push(`La línea de 5 V (TP2) mide ${r.V.V5.toFixed(2)} V.`);
+ if(Math.abs(r.V.V3-3.3)>0.15)iss.push(`La línea de 3,3 V mide ${r.V.V3.toFixed(2)} V.`);
+ if(!r.lit.D7||r.lit.D7<0.3)iss.push('El LED de encendido D7 no luce (o luce muy débil).');
+ if(!r.mcu)iss.push('La secuencia de LEDs no arranca.');
+ else if(!r.run)iss.push('La secuencia está parada: siempre luce el primer LED y no avanza.');
+ else r.chOk.forEach((ok,k)=>{if(!ok)iss.push(`El LED ${CH_C[k][0]} no se enciende cuando le toca.`);});
+ if(r.ripple>0.3)iss.push('Hay ruido en 5 V: el micro se reinicia de vez en cuando.');
+ return iss;}
+
 function evaluate(){
  if(!S.power.on)return zeroResult();
  const vset=S.power.v,il=S.power.ilim;
  let r=compute(vset);r.vout=vset;
- if(r.I>il){let lo=0,hi=vset;for(let i=0;i<32;i++){const m=(lo+hi)/2;if(compute(m).I>il)hi=m;else lo=m;}
-  r=compute(lo);r.cc=true;r.vout=lo;r.I=il;}
- if(works('F1')&&r.I>partOf('F1').rating*1.3)r.ev.push(['blow','F1']);
+ if(r.I>il){const keep=r.ev.filter(e=>e[0]==='burn'&&COMP[e[1]].kind==='bjt');let lo=0,hi=vset;for(let i=0;i<32;i++){const m=(lo+hi)/2;if(compute(m).I>il)hi=m;else lo=m;}
+  r=compute(lo);r.cc=true;r.vout=lo;r.I=il;r.ev.push(...keep);}
+ if(COMP.F1&&works('F1')&&r.I>partOf('F1').rating*1.3)r.ev.push(['blow','F1']);
  return r;
 }
 function applyEvents(r){
  let ch=false;const seen=new Set();
- for(const [t,id] of r.ev){const k=t+id;if(seen.has(k))continue;seen.add(k);const c=S.c[id];if(c.fault&&t!=='bulge')continue;if(c.fault)continue;
+ for(const [t,id] of r.ev){const k=t+id;if(seen.has(k))continue;seen.add(k);const c=S.c[id];if(c.fault)continue;
   ch=true;
   switch(t){
    case 'blow':c.fault='open';toast('💥 ¡Se ha fundido el fusible F1! La corriente superó su valor nominal. (¿Límite de corriente demasiado alto con un corto en la placa?)','bad');pen(60,'Fusible fundido por exceso de corriente');break;
-   case 'burn':c.fault=id==='Q1'?'dead':'open';toast(`🔥 ${id} se ha quemado por exceso de corriente (revisa el valor de su resistencia).`,'bad');pen(60,`${id} quemado por exceso de corriente`);break;
-   case 'overv':c.fault='dead';toast('🔥 U3 ha recibido demasiada tensión (>3,8 V) y se ha dañado.','bad');pen(80,'U3 dañado por sobretensión');break;
-   case 'icrev':c.fault='dead';toast('🔥 U3 estaba girado 180°: VCC y GND invertidos. Se ha quemado.','bad');pen(80,'IC montado al revés');break;
+   case 'burn':c.fault=COMP[id].kind==='bjt'?'dead':'open';toast(`🔥 ${id} se ha quemado por exceso de corriente.${COMP[id].kind==='bjt'?'':' (Revisa el valor de su resistencia.)'}`,'bad');pen(60,`${id} quemado por exceso de corriente`);break;
+   case 'coil':c.fault='open';toast(`🔥 La bobina de ${id} se ha quemado: el relé montado es de menos tensión que la de la placa.`,'bad');pen(60,`${id} con bobina de tensión incorrecta`);break;
+   case 'overv':c.fault='dead';toast(`🔥 ${id} ha recibido demasiada tensión (>3,8 V) y se ha dañado.`,'bad');pen(80,`${id} dañado por sobretensión`);break;
+   case 'icrev':c.fault='dead';toast(`🔥 ${id} estaba girado 180°: VCC y GND invertidos. Se ha quemado.`,'bad');pen(80,'IC montado al revés');break;
    case 'explode':c.fault='exploded';c.residue=true;toast(`💥 ¡BANG! ${id} estaba con la polaridad invertida y ha reventado.`,'bad');pen(100,`${id} montado al revés y reventado`);break;
    case 'bulge':c.fault='bulged';toast(`⚠ ${id} tiene una tensión nominal menor que la de su línea: se calienta y se hincha.`,'bad');pen(60,`${id} con tensión nominal insuficiente`);break;
-   case 'dshort':c.fault='short';toast('🔥 D1 ha conducido demasiada corriente y ha quedado en cortocircuito.','bad');pen(60,'D1 quemado');break;
+   case 'dshort':c.fault='short';toast(`🔥 ${id} ha conducido demasiada corriente y ha quedado en cortocircuito.`,'bad');pen(60,`${id} quemado`);break;
   }
  }
  return ch;
@@ -570,9 +1030,11 @@ function rEdges(){
    case 'ecap':if(c.fault==='short')E.push([k('+'),k('-'),0.4]);else if(c.fault==='bulged')E.push([k('+'),k('-'),60000]);break;
    case 'mlcc':if(c.fault==='short')E.push([k('1'),k('2'),0.3]);break;
    case 'diode':if(c.fault==='short')E.push([k('K'),k('A'),0.3]);break;
-   case 'reg':if(b)break;if(id==='U1'){E.push([k('OUT'),k('GND'),4700]);E.push([k('IN'),k('GND'),15000]);}else E.push([k('2'),k('1'),6800]);break;
-   case 'ic':if(!b)E.push([k('8'),k('4'),28000]);break;
+   case 'bjt':if(c.fault==='short')E.push([k('C'),k('E'),0.3]);break;
+   case 'relay':if(!b)E.push([k('1'),k('2'),p.coilR]);if(c.fault==='welded')E.push([k('COM'),k('NO'),0.05]);break;
+   case 'btn':if(c.fault==='short')E.push([k('1'),k('2'),0.1]);break;
   }
+  if(comp.leak&&!b)comp.leak.forEach(([x,y,r])=>E.push([k(x),k(y),r]));
  }
  for(const x of S.bridges){if(S.c[x.id].present)E.push([pinNode(x.id,x.a),pinNode(x.id,x.b),0.02]);}
  return E;
@@ -591,36 +1053,35 @@ function effR(a,b){
  const i=idx[a];return G[i][N]/G[i][i];
 }
 function junctions(){
- const J=[];const add=(id,an,ca,vf)=>J.push([pinNode(id,an),pinNode(id,ca),vf]);
- const ok=id=>mounted(id)&&!brk(S.c[id])&&S.c[id].fault!=='short';
- if(ok('D1')){const o=S.c.D1.orient===0;add('D1',o?'A':'K',o?'K':'A',partOf('D1').vf);}
- if(ok('D2')){const o=S.c.D2.orient===0;add('D2',o?'A':'K',o?'K':'A',partOf('D2').vf-0.2);}
- if(ok('D3')){const o=S.c.D3.orient===0;add('D3',o?'A':'K',o?'K':'A',partOf('D3').vf-0.35);}
- if(ok('Q1')){if(partOf('Q1').npn){add('Q1','B','E',0.69);add('Q1','B','C',0.67);}else{add('Q1','E','B',0.69);add('Q1','C','B',0.67);}}
- if(ok('U3')){add('U3','4','8',0.52);add('U3','4','5',0.61);}
+ const J=[];const ok=id=>mounted(id)&&!brk(S.c[id])&&S.c[id].fault!=='short';
+ for(const comp of COMPS){const id=comp.id;if(comp.fixed||!ok(id))continue;const c=S.c[id],p=PARTS[c.part];const k=n=>pinNode(id,n);
+  if(comp.kind==='diode'||comp.kind==='led'){const o=c.orient===0;const vf=comp.kind==='led'?p.vf-(p.vf>2.5?0.35:0.2):p.vf;J.push([k(o?'A':'K'),k(o?'K':'A'),vf]);}
+  else if(comp.kind==='bjt'){if(p.npn)J.push([k('B'),k('E'),0.69],[k('B'),k('C'),0.67]);else J.push([k('E'),k('B'),0.69],[k('C'),k('B'),0.67]);}
+  else if(comp.jn&&c.orient===0)comp.jn.forEach(([a,b,v])=>J.push([k(a),k(b),v]));
+ }
  return J;
 }
 function fillRootV(r){
  S.rootV={};for(const n of NETS)S.rootV[ufFind(n)]=r.V[n];
  for(const comp of COMPS){const c=S.c[comp.id];for(const n of c.lifted){const k=pinNode(comp.id,n);if(S.rootV[k]!==undefined||!mounted(comp.id)||brk(c))continue;
   if(['res','ind','fuse'].includes(comp.kind))S.rootV[k]=nodeV(pinNode(comp.id,n==='1'?'2':'1'));
-  else if(comp.id==='U1'&&n==='OUT')S.rootV[k]=Math.max(0,Math.min(partOf('U1').vout,r.V.VIN-2));}}
+  else if(BOARD.id==='A'&&comp.id==='U1'&&n==='OUT')S.rootV[k]=Math.max(0,Math.min(partOf('U1').vout,r.V.VIN-2));}}
 }
 function nodeV(root){const v=S.rootV[root];return v===undefined?0:v;}
-const RIPPLE_NETS=['V5','V5L','V3','PL','SA','QC'];
+function fmtR(R){if(R>20e6)return {txt:'O.L',unit:'MΩ'};if(R<1000)return {txt:R.toFixed(1),unit:'Ω'};if(R<1e6)return {txt:(R/1000).toFixed(2),unit:'kΩ'};return {txt:(R/1e6).toFixed(2),unit:'MΩ'};}
 function meterRead(){
  const pr=S.probes;if(!pr.red||!pr.black)return {txt:'----',unit:''};
  buildUF();const a=pinNode(pr.red.id,pr.red.n),b=pinNode(pr.black.id,pr.black.n);const on=S.power.on;const m=S.mm;
  if(m==='V'){
   if(!on)return {txt:(Math.random()*0.002).toFixed(3),unit:'V'};
   let v=nodeV(a)-nodeV(b);const r=S.last;
-  if(r&&r.ripple>0&&(RIPPLE_NETS.includes(a)||RIPPLE_NETS.includes(b)))v+=(Math.random()-0.5)*2*r.ripple;
+  if(r&&r.ripple>0&&(BOARD.ripple.includes(a)||BOARD.ripple.includes(b)))v+=(Math.random()-0.5)*2*r.ripple;
   v+=(Math.random()-0.5)*0.004;
   return {txt:(Math.abs(v)<10?v.toFixed(3):v.toFixed(2)),unit:'V'};
  }
  if(on)return {txt:'Err',unit:'',warn:true};
  const R=effR(a,b);
- if(m==='R'){if(R>20e6)return {txt:'O.L',unit:'MΩ'};if(R<1000)return {txt:R.toFixed(1),unit:'Ω'};if(R<1e6)return {txt:(R/1000).toFixed(2),unit:'kΩ'};return {txt:(R/1e6).toFixed(2),unit:'MΩ'};}
+ if(m==='R')return fmtR(R);
  if(m==='BEEP'){return {txt:R<400?R.toFixed(1):'O.L',unit:'Ω',beep:R<30};}
  if(m==='DIODE'){
   if(R<15)return {txt:(R/1000+0.001).toFixed(3),unit:'V',beep:true};
@@ -786,6 +1247,7 @@ function placePart(id,pid,orient){
  const comp=COMP[id],c=S.c[id],p=PARTS[pid];
  if(p.fp!==comp.fp){toast(`❌ ${p.name} no encaja: la huella es ${FPNAME[comp.fp]} y la pieza es ${FPNAME[p.fp]}.`,'bad');return false;}
  Object.assign(c,{present:true,soldered:false,part:pid,orient:comp.polar?orient:0,fault:null,joint:'good',coldPins:[],tinned:false,desoldered:false,longLeads:false});
+ S.stress=0;
  if(comp.sensitive&&!S.safety.esd){toast('⚡ Has manipulado un semiconductor sin pulsera antiestática. Una descarga electrostática puede dañarlo sin que se note.','warn');pen(30,'Manipular componente sensible sin ESD');if(Math.random()<0.35)c.fault='esd';}
  toast(`🥢 ${id}: colocado ${p.name}. Ahora aporta estaño 🧵 y suelda.`);log(`Colocado ${pid} en ${id}`);touch();return true;
 }
@@ -807,9 +1269,10 @@ function useIPA(id){
  touch();
 }
 function useScraper(id){
- if(!S.traceBreak||S.traceBreak.scraped||!['U3','R3'].includes(id)){toast('Aquí no hace falta raspar la máscara de soldadura.');return;}
- if(S.c.R3.corroded||S.c.Q1.corroded){toast('Limpia antes la corrosión con alcohol y cepillo.','warn');return;}
- S.traceBreak.scraped=true;toast('🔪 Has raspado la máscara junto a la pista dañada: cobre expuesto para soldar el puente.','ok');log('Máscara raspada junto a la pista OUT');touch();
+ const tb=S.traceBreak;
+ if(!tb||tb.scraped||!tb.scrapeAt.includes(id)){toast('Aquí no hace falta raspar la máscara de soldadura.');return;}
+ if(COMPS.some(c=>S.c[c.id].corroded)){toast('Limpia antes la corrosión con alcohol y cepillo.','warn');return;}
+ tb.scraped=true;toast('🔪 Has raspado la máscara junto a la pista dañada: cobre expuesto para soldar el puente.','ok');log(`Máscara raspada junto a la pista ${tb.net}`);touch();
 }
 function useUV(id){const j=S.jumpers.find(x=>!x.secured&&(x.a.id===id||x.b.id===id));if(!j){toast('No hay ningún cable puente sin fijar aquí.');return;}j.secured=true;toast('🔦 Máscara UV aplicada y curada: el puente queda fijado y protegido.','ok');log('Puente fijado con máscara UV');touch();}
 function useJumper(id,n){
@@ -822,31 +1285,31 @@ function useJumper(id,n){
  const na=pinDef(a.id,a.n).net,nb=pinDef(b.id,b.n).net;
  if(na!==nb){toast(`❌ Según el esquema, ${a.id}·${a.n} y ${b.id}·${b.n} están en redes distintas: ese puente crearía un cortocircuito.`,'bad');touch();return;}
  if(S.iron<280||S.iron>420){toast('Ajusta el soldador a 300‑380 °C para soldar el hilo esmaltado.','warn');touch();return;}
- if(S.traceBreak&&na==='OUT'&&!S.traceBreak.scraped){toast('Antes de soldar el puente sobre la pista, raspa la máscara con la rasqueta 🔪 (sobre U3 o R3).','warn');touch();return;}
+ const tb=S.traceBreak;
+ if(tb&&na===tb.net&&!tb.scraped){toast(`Antes de soldar el puente sobre la pista, raspa la máscara con la rasqueta 🔪 (sobre ${tb.scrapeAt.join(' o ')}).`,'warn');touch();return;}
  safetyCheckHeat();
  S.jumpers.push({a,b,secured:false});toast('〰 Cable puente soldado. Fíjalo con el lápiz de máscara UV 🔦.','ok');log(`Puente ${a.id}·${a.n} → ${b.id}·${b.n}`);touch();
 }
 function useScrew(i){if(S.tool!=='screw'){toast('🪛 Usa el destornillador para quitar los tornillos de la carcasa.');return;}
  S.screws[i]=0;if(S.screws.every(s=>!s)){S.caseOpen=true;toast('🪛 Carcasa abierta. Ya puedes trabajar en la placa.','ok');log('Carcasa abierta');}touch();}
+function pressButton(id){const c=S.c[id];if(!c.present||!c.soldered)return false;S.btnUntil=Date.now()+1500;log(`${id} pulsado`);return true;}
 
 /* ---- verificación final ---- */
 function verify(){
- if(!S.power.on){toast('Enciende la fuente (12 V) para probar la placa.','warn');return null;}
+ if(!S.power.on){toast(`Enciende la fuente (${BOARD.vin} V) para probar la placa.`,'warn');return null;}
+ if(Math.abs(S.power.v-BOARD.vin)>0.6){toast(`Ajusta la fuente a la tensión nominal de esta placa (${BOARD.vin} V) antes de verificar.`,'warn');return null;}
  let r=evaluate();if(applyEvents(r))r=evaluate();S.last=r;
  const iss=[];
  if(r.cc)iss.push('La fuente entra en limitación de corriente (CC): hay un consumo excesivo o un cortocircuito.');
- if(Math.abs(r.V.V5-5)>0.25)iss.push(`La línea de 5 V mide ${r.V.V5.toFixed(2)} V.`);
- if(Math.abs(r.V.V3-3.3)>0.15)iss.push(`La línea de 3,3 V mide ${r.V.V3.toFixed(2)} V.`);
- if(!r.lit.D2||r.lit.D2<0.3)iss.push('El LED de encendido D2 no luce (o luce muy débil).');
- if(!r.blinkWorks)iss.push('El LED de estado D3 no parpadea.');
+ iss.push(...BOARD.checks(r));
  if(COMPS.some(c=>S.c[c.id].present&&S.c[c.id].joint==='cold'))iss.push('Funcionamiento intermitente: a ratos se corta.');
- if(r.ripple>0.3)iss.push('Hay ruido en 5 V: el micro se reinicia de vez en cuando.');
  const qa=[];
  if(!iss.length){
   for(const comp of COMPS){if(comp.fixed)continue;const c=S.c[comp.id];
    if(!c.present){qa.push(`Falta ${comp.id}.`);continue;}
    if(!comp.spec.includes(c.part))qa.push(`${comp.id} no coincide con la BOM (montado: ${PARTS[c.part].name}).`);
    if(c.fault)qa.push(`${comp.id} está dañado.`);
+   if(comp.polar&&c.orient!==0)qa.push(`${comp.id} está montado al revés.`);
    if(c.corroded)qa.push(`Quedan restos de corrosión en ${comp.id}.`);
    if(c.longLeads)qa.push(`${comp.id} tiene las patas sin recortar (pueden provocar cortos).`);
   }
@@ -865,7 +1328,7 @@ function verify(){
    ========================================================= */
 const TOOLS=[
  {sep:'Diagnóstico'},
- {id:'hand',ic:'✋',name:'Inspección',tip:'Inspección visual a simple vista. Clic en un componente.'},
+ {id:'hand',ic:'✋',name:'Inspección',tip:'Inspección visual a simple vista. Clic en un componente (también pulsa botones).'},
  {id:'scope',ic:'🔬',name:'Microscopio',tip:'Lupa con aumento: revela soldaduras frías, puentes, fisuras y marcas. Clic = descripción detallada.'},
  {id:'meter',ic:'📟',name:'Multímetro',tip:'Clic izquierdo = punta roja, clic derecho = punta negra.'},
  {sep:'Desmontaje'},
@@ -886,12 +1349,14 @@ const TOOLS=[
  {id:'uv',ic:'🔦',name:'Máscara UV',tip:'Fija y protege un cable puente.'},
 ];
 const TOOLIC={};TOOLS.forEach(t=>t.id&&(TOOLIC[t.id]=t.ic));
+let nextProbe='red';
 let svg,boardLayer,microLayer,caseLayer,lensGroup,lensRing,lensCircle,lensInner,mouse={x:-999,y:-999,in:false},progress={};
 const $=s=>document.querySelector(s);
 function touch(){S.dirty=true;if(S.power.on){S.last=evaluate();if(applyEvents(S.last))S.last=evaluate();}if(IS_BROWSER){render();updatePanels();}}
 
 function lensActive(){return S.tool==='scope'||S.lensAlways;}
 function pts(p){return p.map(q=>q.join(',')).join(' ');}
+const T=(dx,dy,s)=>(dx||dy)?`<g transform="translate(${dx},${dy})">${s}</g>`:s;
 function padSVG(comp,c,p){
  const lifted=c.lifted.includes(p.n);const dy=lifted?-2:0;let s='';
  const cls='pad'+(comp.kind==='tp'||p.sq?' gold':'');
@@ -901,7 +1366,7 @@ function padSVG(comp,c,p){
   if(comp.kind!=='tp')s+=`<circle cx="${p.x}" cy="${p.y+dy}" r="${p.r*0.42}" class="hole"/>`;
  }else s+=`<rect x="${p.x-p.w/2}" y="${p.y-p.h/2+dy}" width="${p.w}" height="${p.h}" rx="1" class="${cls}"/>`;
  if(lifted)s+=`<rect x="${p.x-(p.w||p.r*2)/2-1}" y="${p.y-(p.h||p.r*2)/2+dy-1}" width="${(p.w||p.r*2)+2}" height="${(p.h||p.r*2)+2}" fill="none" stroke="#3a2a10" stroke-width="1"/>`;
- if(p.net==='GND'&&!comp.fixed){const R=(p.r||Math.max(p.w,p.h)/2)+3;s+=`<g stroke="#2c7a4b" stroke-width="1.4">${[[R,0],[-R,0],[0,R],[0,-R]].map(([a,b])=>`<line x1="${p.x}" y1="${p.y}" x2="${p.x+a}" y2="${p.y+b}"/>`).join('')}</g>`;}
+ if(p.net==='GND'&&!comp.fixed){const R=(p.r||Math.max(p.w,p.h)/2)+3;s+=`<g stroke="${BOARD.plane}" stroke-width="1.4">${[[R,0],[-R,0],[0,R],[0,-R]].map(([a,b])=>`<line x1="${p.x}" y1="${p.y}" x2="${p.x+a}" y2="${p.y+b}"/>`).join('')}</g>`;}
  if(!c.present&&c.padState==='dirty')s+=`<ellipse cx="${p.x+0.8}" cy="${p.y-0.5}" rx="${(p.r||p.w/2)*0.75}" ry="${(p.r||p.h/2)*0.9}" fill="#c3c8cd" stroke="#8a8f94" stroke-width=".5"/><circle cx="${p.x-1}" cy="${p.y+1}" r="${(p.r||Math.min(p.w,p.h)/2)*0.4}" fill="#e8eaec"/>`;
  if(c.present&&c.soldered&&!lifted){
   if(p.r&&!comp.fixed)s+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r*0.8}" class="solder"/>`;
@@ -919,18 +1384,21 @@ function smdBox(comp,thick,lenAdd,fill,stroke,termLen){
  return {s,x,y,w,h,t};
 }
 function arcSeg(cx,cy,r,a1,a2){const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];const [x1,y1]=p(a1),[x2,y2]=p(a2);return `M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2} Z`;}
+function to92Shape(comp,pad){const xs=comp.pins.map(q=>q.x),y=comp.pins[0].y;const x0=Math.min(...xs)-7-pad,x1=Math.max(...xs)+7+pad,yf=y-9+pad;return {x0,x1,yf,rx:(x1-x0)/2,d:`M${x0},${yf} H${x1} A${(x1-x0)/2},${15+pad} 0 0 0 ${x0},${yf} Z`};}
 function bodySVG(comp,c,r){
- const p=c.part?PARTS[c.part]:null;const o=c.soldered?0:2;let s='';const id=comp.id;
+ const p=c.part?PARTS[c.part]:null;const o=c.soldered?0:2;let s='';const id=comp.id;const P0=comp.pins[0];
  switch(comp.type){
-  case 'jack':return `<line x1="100" y1="310" x2="110" y2="310" stroke="#bbb" stroke-width="3"/><line x1="100" y1="350" x2="110" y2="350" stroke="#bbb" stroke-width="3"/><rect x="30" y="285" width="72" height="90" rx="6" fill="#1b1b1b" stroke="#000"/><circle cx="58" cy="330" r="17" fill="#0a0a0a" stroke="#444" stroke-width="2"/><circle cx="58" cy="330" r="4" fill="#c8c8c8"/><text x="38" y="300" class="mk">12V DC</text>`;
-  case 'header':return `<rect x="947" y="205" width="26" height="60" rx="2" fill="#151515"/>`+comp.pins.map(q=>`<rect x="${q.x-3}" y="${q.y-3}" width="6" height="6" fill="#d6b24a"/>`).join('');
+  case 'jack':return T(P0.x-110,P0.y-310,`<line x1="100" y1="310" x2="110" y2="310" stroke="#bbb" stroke-width="3"/><line x1="100" y1="350" x2="110" y2="350" stroke="#bbb" stroke-width="3"/><rect x="30" y="285" width="72" height="90" rx="6" fill="#1b1b1b" stroke="#000"/><circle cx="58" cy="330" r="17" fill="#0a0a0a" stroke="#444" stroke-width="2"/><circle cx="58" cy="330" r="4" fill="#c8c8c8"/><text x="38" y="300" class="mk">12V DC</text>`);
+  case 'usbc':{const [x,y,w,h]=comp.box;return comp.pins.map(q=>`<line x1="${x+w-14}" y1="${q.y}" x2="${q.x}" y2="${q.y}" stroke="#bbb" stroke-width="3"/>`).join('')+`<rect x="${x+2}" y="${y+2}" width="${w-12}" height="${h-4}" rx="12" class="metal"/><rect x="${x+12}" y="${y+12}" width="${w-32}" height="${h-24}" rx="8" fill="#111"/><rect x="${x+19}" y="${y+24}" width="${w-46}" height="${h-48}" rx="2" fill="#4a4f55"/><text x="${x+4}" y="${y+h+12}" class="mk">USB‑C 5V</text>`;}
+  case 'header':{const [x,y,w,h]=comp.box;return `<rect x="${x+3}" y="${y+2}" width="${w-6}" height="${h-4}" rx="2" fill="#151515"/>`+comp.pins.map(q=>`<rect x="${q.x-3}" y="${q.y-3}" width="6" height="6" fill="#d6b24a"/>`).join('');}
   case 'tp':return '';
   case 'fuse':{
    const bl=c.fault==='open';
-   s=`<rect x="174" y="190" width="16" height="20" rx="2" class="metal"/><rect x="230" y="190" width="16" height="20" rx="2" class="metal"/>
+   s=T(P0.x-170,P0.y-200,`<rect x="174" y="190" width="16" height="20" rx="2" class="metal"/><rect x="230" y="190" width="16" height="20" rx="2" class="metal"/>
    <rect x="186" y="191" width="48" height="18" rx="4" fill="rgba(215,235,255,.38)" stroke="#c9d6e0" stroke-width="1"/>
-   ${bl?'<ellipse cx="210" cy="200" rx="9" ry="6" fill="rgba(40,40,40,.35)"/>':''}<rect x="188" y="193" width="44" height="3" rx="1.5" fill="rgba(255,255,255,.35)"/>`;
+   ${bl?'<ellipse cx="210" cy="200" rx="9" ry="6" fill="rgba(40,40,40,.35)"/>':''}<rect x="188" y="193" width="44" height="3" rx="1.5" fill="rgba(255,255,255,.35)"/>`);
    break;}
+  case 'fuse1206':{const b=smdBox(comp,13,-6,'#efe6cf','#a89a70',4);s=b.s+(p?`<text x="${b.t.cx}" y="${b.t.cy+3}" text-anchor="middle" font-size="7.5" fill="#6a5a30" font-family="Consolas">${p.rating>=1?p.rating+'A':p.rating*1000+'m'}</text>`:'');break;}
   case 'resTHT':{
    const burnt=c.fault==='burnt';const t=twoPin(comp);const x1=t.a.x,x2=t.b.x,y=t.a.y;const bx=(x1+x2)/2-30;
    s=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#bfc3c7" stroke-width="2"/><rect x="${bx}" y="${y-9}" width="60" height="18" rx="8" fill="${burnt?'#2b1d15':'#dcc391'}" stroke="${burnt?'#120a05':'#a98f5f'}"/>`;
@@ -940,9 +1408,16 @@ function bodySVG(comp,c,r){
   case 'sma':{
    const b=smdBox(comp,22,-14,'#2a2a2a','#111',0);s=b.s;const markK=c.orient===0?'K':'A';const kp=pinDef(id,markK);const top=kp.y<b.t.cy;
    s+=`<rect x="${b.x+1}" y="${top?b.y+2:b.y+b.h-6}" width="${b.w-2}" height="4" fill="#c7c7c7"/>`;break;}
+  case 'do41':{
+   const t=twoPin(comp);const kp=pinDef(id,c.orient===0?'K':'A');const L=30,Wd=13;
+   s=`<line x1="${t.a.x}" y1="${t.a.y}" x2="${t.b.x}" y2="${t.b.y}" stroke="#bfc3c7" stroke-width="2"/>`;
+   if(t.vert){s+=`<rect x="${t.cx-Wd/2}" y="${t.cy-L/2}" width="${Wd}" height="${L}" rx="3" fill="#1d1d1d" stroke="#000"/>`;const by=kp.y<t.cy?t.cy-L/2+3:t.cy+L/2-8;s+=`<rect x="${t.cx-Wd/2}" y="${by}" width="${Wd}" height="5" fill="#c9c9c9"/>`;}
+   else{s+=`<rect x="${t.cx-L/2}" y="${t.cy-Wd/2}" width="${L}" height="${Wd}" rx="3" fill="#1d1d1d" stroke="#000"/>`;const bx=kp.x<t.cx?t.cx-L/2+3:t.cx+L/2-8;s+=`<rect x="${bx}" y="${t.cy-Wd/2}" width="5" height="${Wd}" fill="#c9c9c9"/>`;}
+   break;}
   case 'ecap':{
    const g=comp.g;const pl=pinDef(id,'+'),mi=pinDef(id,'-');const stripeRight=(c.orient===0)?(mi.x>pl.x):(pl.x>mi.x);
-   s=`<line x1="${pl.x}" y1="${pl.y}" x2="${pl.x+2}" y2="${g.cy-g.r+4}" stroke="#bbb" stroke-width="2"/><line x1="${mi.x}" y1="${mi.y}" x2="${mi.x-2}" y2="${g.cy-g.r+4}" stroke="#bbb" stroke-width="2"/>`;
+   const ly=pl.y<g.cy?g.cy-g.r+4:g.cy+g.r-4;
+   s=`<line x1="${pl.x}" y1="${pl.y}" x2="${pl.x+2}" y2="${ly}" stroke="#bbb" stroke-width="2"/><line x1="${mi.x}" y1="${mi.y}" x2="${mi.x-2}" y2="${ly}" stroke="#bbb" stroke-width="2"/>`;
    if(c.fault==='exploded'){s+=`<circle cx="${g.cx}" cy="${g.cy}" r="${g.r+10}" fill="rgba(90,60,20,.45)"/><circle cx="${g.cx}" cy="${g.cy}" r="${g.r}" fill="#1c3f8c" stroke="#0f2350"/><path d="M${g.cx-g.r*0.7},${g.cy} L${g.cx},${g.cy-g.r*0.4} L${g.cx+g.r*0.6},${g.cy+2} L${g.cx},${g.cy+g.r*0.5}Z" fill="#3a2a10" stroke="#ccc"/>`;break;}
    const melt=c.fault==='melted';
    s+=`<circle cx="${g.cx}" cy="${g.cy}" r="${g.r}" fill="${melt?'#3c3a52':'#1c3f8c'}" stroke="#0f2350" stroke-width="1.2"/>`;
@@ -952,12 +1427,18 @@ function bodySVG(comp,c,r){
    s+=`<circle cx="${g.cx}" cy="${g.cy}" r="${g.r*(bul?0.72:0.62)}" fill="url(#capTop)" stroke="${bul?'#7a5a2a':'#777'}" stroke-width="${bul?1.5:0.6}"/>`;
    s+=`<path d="M${g.cx-g.r*0.42},${g.cy} H${g.cx+g.r*0.42} M${g.cx},${g.cy-g.r*0.42} V${g.cy+g.r*0.42}" stroke="${bul?'#5a4a3a':'#888'}" stroke-width="${bul?2:1}"/>`;
    if(bul)s+=`<circle cx="${g.cx-3}" cy="${g.cy-4}" r="${g.r*0.25}" fill="rgba(255,255,255,.7)"/><path d="M${g.cx+g.r*0.3},${g.cy+g.r*0.3} q4,6 9,4" stroke="#6b4a1a" stroke-width="2.5" fill="none"/>`;
-   if(p&&!melt)s+=`<text x="${g.cx-g.r+3}" y="${g.cy+g.r+11}" class="mk" fill="#ddd">${p.uf}µ ${p.v}V</text>`;
+   if(p&&!melt)s+=`<text x="${g.cx-g.r+3}" y="${pl.y<g.cy?g.cy+g.r+11:g.cy-g.r-5}" class="mk" fill="#ddd">${String(p.uf).replace('.',',')}µ ${p.v}V</text>`;
    break;}
   case 'to220':{
-   s=`${comp.pins.map(q=>`<line x1="${q.x}" y1="212" x2="${q.x}" y2="${q.y}" stroke="#c9cdd1" stroke-width="3"/>`).join('')}
-   <rect x="485" y="100" width="70" height="42" rx="2" class="metal"/><circle cx="520" cy="120" r="7" fill="#1f5e3a" stroke="#888"/>
-   <rect x="485" y="138" width="70" height="75" rx="2" fill="#1b1b1b" stroke="#000"/><text x="495" y="172" class="mk" font-size="9">${p.mark}</text><text x="500" y="186" class="mk">${'e3 GK'}</text>`;break;}
+   s=T(P0.x-500,P0.y-230,`${[500,520,540].map(x=>`<line x1="${x}" y1="212" x2="${x}" y2="230" stroke="#c9cdd1" stroke-width="3"/>`).join('')}
+   <rect x="485" y="100" width="70" height="42" rx="2" class="metal"/><circle cx="520" cy="120" r="7" fill="${BOARD.hole}" stroke="#888"/>
+   <rect x="485" y="138" width="70" height="75" rx="2" fill="#1b1b1b" stroke="#000"/><text x="495" y="172" class="mk" font-size="9">${p.mark}</text><text x="500" y="186" class="mk">e3 GK</text>`);break;}
+  case 'to92':{const sh=to92Shape(comp,0);
+   s=comp.pins.map(q=>`<line x1="${q.x}" y1="${q.y}" x2="${q.x}" y2="${sh.yf}" stroke="#bfc3c7" stroke-width="2"/>`).join('')+`<path d="${sh.d}" fill="#1b1b1b" stroke="#000"/><text x="${(sh.x0+sh.x1)/2}" y="${sh.yf-5}" text-anchor="middle" class="mk" font-size="6.5">${p.mark}</text>`;break;}
+  case 'relay':{const [x,y,w,h]=comp.box;const melt=c.fault==='melted';
+   s=`<rect x="${x+15}" y="${y+1}" width="${w-30}" height="${h-2}" rx="3" fill="${melt?'#3c3a52':'#1f4fb0'}" stroke="#0d2350" stroke-width="1.2"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" fill="#e8eefc" font-size="8" font-weight="700" font-family="Consolas">${p.mark}</text><text x="${x+w/2}" y="${y+35}" text-anchor="middle" fill="#bcd" font-size="6.5" font-family="Consolas">10A 250VAC</text><text x="${x+w/2}" y="${y+45}" text-anchor="middle" fill="#bcd" font-size="6.5" font-family="Consolas">10A 30VDC</text><path d="M${x+22},${y+54} h8 M${x+26},${y+50} v8" stroke="#bcd" stroke-width="1"/>`;break;}
+  case 'btn6':{const [x,y,w,h]=comp.box;const cx=x+w/2,cy=y+h/2;const pr=(S.btnUntil||0)>Date.now();
+   s=`<rect x="${cx-15}" y="${cy-15}" width="30" height="30" rx="2" class="metal"/>${[[-11,-11],[11,-11],[-11,11],[11,11]].map(([a,b])=>`<circle cx="${cx+a}" cy="${cy+b}" r="1.4" fill="#777"/>`).join('')}<circle cx="${cx}" cy="${cy}" r="${pr?7.5:9.5}" fill="${pr?'#3a3a3a':'#1b1b1b'}" stroke="#000"/>`;break;}
   case 'led5':{
    const g=comp.g;const kp=pinDef(id,'K'),ap=pinDef(id,'A');const flatRight=c.orient===0?kp.x>ap.x:ap.x>kp.x;const melt=c.fault==='melted';
    s=`<line x1="${ap.x}" y1="${ap.y}" x2="${ap.x+2}" y2="${g.cy+8}" stroke="#bbb" stroke-width="2"/><line x1="${kp.x}" y1="${kp.y}" x2="${kp.x-2}" y2="${g.cy+8}" stroke="#bbb" stroke-width="2"/>`;
@@ -966,16 +1447,16 @@ function bodySVG(comp,c,r){
    s+=`<circle cx="${g.cx-4}" cy="${g.cy-5}" r="3.5" fill="rgba(255,255,255,.45)"/>`;
    if(lit)s+=`<circle cx="${g.cx}" cy="${g.cy}" r="${28+lit*14}" fill="url(#${col==='#ff2a2a'?'glowR':'glowG'})" opacity="${0.35+lit*0.65}"/>`;
    break;}
-  case 'ind':{const b=smdBox(comp,22,-8,'#4a4d52','#222',5);s=b.s;break;}
-  case 'sot223':{
-   s=`<rect x="526" y="400" width="28" height="12" class="metal"/>${['520','540','560'].map(x=>`<rect x="${x-3}" y="444" width="6" height="10" class="metal"/>`).join('')}<rect x="518" y="410" width="44" height="34" rx="1.5" fill="#1b1b1b" stroke="#000"/>`;break;}
-  case 'mlcc':{const b=smdBox(comp,comp.fp==='0402'?6:9,comp.fp==='0402'?-2:0,c.fault==='short'?'#9b8060':'#c8a878','#7a6040',comp.fp==='0402'?2.5:3.5);s=b.s;break;}
+  case 'ind':{const big=comp.fp==='1210';const b=smdBox(comp,big?22:12,big?-8:-4,'#4a4d52','#222',big?5:3);s=b.s;break;}
+  case 'sot223':{const tb=pinDef(id,'TAB');
+   s=T(tb.x-540,tb.y-397,`<rect x="526" y="400" width="28" height="12" class="metal"/>${[520,540,560].map(x=>`<rect x="${x-3}" y="444" width="6" height="10" class="metal"/>`).join('')}<rect x="518" y="410" width="44" height="34" rx="1.5" fill="#1b1b1b" stroke="#000"/>`);break;}
+  case 'mlcc':{const sm=comp.fp==='0402';const b=smdBox(comp,sm?6:comp.fp==='0603'?7.5:9,sm?-2:0,c.fault==='short'?'#9b8060':'#c8a878','#7a6040',sm?2.5:3.5);s=b.s;break;}
   case 'resSMD':{const b=smdBox(comp,8,0,'#151515','#000',3);s=b.s;break;}
   case 'soic8':{
-   s=comp.pins.map(q=>`<rect x="${q.x<800?q.x-5:825}" y="${q.y-1.5}" width="10" height="3" class="metal"/>`).join('');
-   s+=`<rect x="775" y="440" width="50" height="56" rx="2" fill="#1b1b1b" stroke="#000"/><text x="783" y="472" class="mk">${p.mark}</text>`;
-   s+=c.orient===0?`<circle cx="782" cy="447" r="2.4" fill="#555"/>`:`<circle cx="818" cy="489" r="2.4" fill="#555"/>`;break;}
-  case 'sot23':{s=`<rect x="918" y="530" width="4" height="8" class="metal"/><rect x="908" y="550" width="4" height="8" class="metal"/><rect x="928" y="550" width="4" height="8" class="metal"/><rect x="911" y="537" width="18" height="14" rx="1" fill="#1b1b1b" stroke="#000"/>`;break;}
+   let q=`${[448,461,474,487].map(y=>`<rect x="760" y="${y-1.5}" width="10" height="3" class="metal"/><rect x="825" y="${y-1.5}" width="10" height="3" class="metal"/>`).join('')}`;
+   q+=`<rect x="775" y="440" width="50" height="56" rx="2" fill="#1b1b1b" stroke="#000"/><text x="783" y="472" class="mk">${p.mark}</text>`;
+   q+=c.orient===0?`<circle cx="782" cy="447" r="2.4" fill="#555"/>`:`<circle cx="818" cy="489" r="2.4" fill="#555"/>`;s=T(P0.x-765,P0.y-448,q);break;}
+  case 'sot23':{s=T(P0.x-920,P0.y-530,`<rect x="918" y="530" width="4" height="8" class="metal"/><rect x="908" y="550" width="4" height="8" class="metal"/><rect x="928" y="550" width="4" height="8" class="metal"/><rect x="911" y="537" width="18" height="14" rx="1" fill="#1b1b1b" stroke="#000"/>`);break;}
   case 'led0805':{
    const b=smdBox(comp,9,-2,'rgba(240,255,240,.92)','#7a9a7a',3);s=b.s;const kp=pinDef(id,c.orient===0?'K':'A');const bot=kp.y>b.t.cy;
    s+=`<rect x="${b.x+1.5}" y="${bot?b.y+b.h-6.5:b.y+3.5}" width="${b.w-3}" height="3" fill="#2f9a3f"/>`;
@@ -983,40 +1464,45 @@ function bodySVG(comp,c,r){
    break;}
  }
  if(o)s=`<g transform="translate(${o},${-o})" opacity=".92">${s}</g>`;
- if(c.fault==='melted'&&comp.type!=='ecap'&&comp.type!=='led5'){const [x,y,w,h]=comp.box;s+=`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/3}" ry="${h/3}" fill="rgba(80,50,30,.6)"/>`;}
+ if(c.fault==='melted'&&!['ecap','led5','relay'].includes(comp.type)){const [x,y,w,h]=comp.box;s+=`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/3}" ry="${h/3}" fill="rgba(80,50,30,.6)"/>`;}
  if(c.longLeads){s+=comp.pins.map(q=>`<line x1="${q.x}" y1="${q.y}" x2="${q.x+5}" y2="${q.y+9}" stroke="#d8dcdf" stroke-width="1.6"/>`).join('');}
  return s;
 }
 function silkSVG(comp){
  const id=comp.id;let s='';
  if(comp.kind==='tp')return `<circle cx="${comp.pins[0].x}" cy="${comp.pins[0].y}" r="9" class="silk"/><text x="${comp.lbl[0]}" y="${comp.lbl[1]}" class="silkt">${comp.id} ${comp.txt}</text>`;
- const [x,y,w,h]=comp.box;
+ const [x,y,w,h]=comp.box;const P0=comp.pins[0];
  switch(comp.type){
   case 'ecap':s+=`<circle cx="${comp.g.cx}" cy="${comp.g.cy}" r="${comp.g.r+3}" class="silk"/><text x="${pinDef(id,'+').x-14}" y="${pinDef(id,'+').y+4}" class="silkt">+</text>`;break;
   case 'led5':s+=`<path d="M${comp.g.cx+comp.g.r*0.85+2},${comp.g.cy-comp.g.r*0.6} A${comp.g.r+3},${comp.g.r+3} 0 1 0 ${comp.g.cx+comp.g.r*0.85+2},${comp.g.cy+comp.g.r*0.6} Z" class="silk"/>`;break;
   case 'sma':s+=`<rect x="${x+2}" y="${y+12}" width="${w-4}" height="${h-24}" class="silk"/><path d="M${x+w+6},${y+30} l6,0 l-3,-7 z M${x+w+5},${y+22} h8" class="silk"/>`;break;
-  case 'led0805':s+=`<line x1="${x}" y1="${y+h+2}" x2="${x+w}" y2="${y+h+2}" class="silk" stroke-width="2"/>`;break;
-  case 'soic8':s+=`<rect x="773" y="438" width="54" height="60" class="silk"/><circle cx="760" cy="440" r="2" fill="#ecede2"/>`;break;
-  case 'to220':s+=`<rect x="481" y="134" width="78" height="82" class="silk"/>`;break;
-  case 'jack':case 'header':break;
+  case 'do41':{const t=twoPin(comp);const kp=pinDef(id,'K');
+   if(t.vert){s+=`<rect x="${t.cx-9}" y="${t.cy-18}" width="18" height="36" class="silk"/>`;const by=kp.y<t.cy?t.cy-13:t.cy+13;s+=`<line x1="${t.cx-9}" y1="${by}" x2="${t.cx+9}" y2="${by}" class="silk" stroke-width="2.5"/>`;}
+   else{s+=`<rect x="${t.cx-18}" y="${t.cy-9}" width="36" height="18" class="silk"/>`;const bx=kp.x<t.cx?t.cx-13:t.cx+13;s+=`<line x1="${bx}" y1="${t.cy-9}" x2="${bx}" y2="${t.cy+9}" class="silk" stroke-width="2.5"/>`;}
+   break;}
+  case 'to92':s+=`<path d="${to92Shape(comp,3).d}" class="silk"/>`;break;
+  case 'led0805':{const kp=pinDef(id,'K');const bot=kp.y>(y+h/2);s+=`<line x1="${x}" y1="${bot?y+h+2:y-2}" x2="${x+w}" y2="${bot?y+h+2:y-2}" class="silk" stroke-width="2"/>`;break;}
+  case 'soic8':s+=T(P0.x-765,P0.y-448,`<rect x="773" y="438" width="54" height="60" class="silk"/><circle cx="760" cy="440" r="2" fill="#ecede2"/>`);break;
+  case 'to220':s+=T(P0.x-500,P0.y-230,`<rect x="481" y="134" width="78" height="82" class="silk"/>`);break;
+  case 'jack':case 'header':case 'usbc':break;
   default:s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" class="silk" opacity=".45"/>`;
  }
  s+=`<text x="${comp.lbl[0]}" y="${comp.lbl[1]}" class="silkt">${comp.id}</text>`;
  return s;
 }
 function microSVG(comp,c){
- let m='';const id=comp.id;const p=c.part?PARTS[c.part]:null;
+ let m='';const id=comp.id;const p=c.part?PARTS[c.part]:null;const P0=comp.pins[0];
  if(c.joint==='cold'&&c.present&&c.soldered){for(const n of c.coldPins){const q=pinDef(id,n);const R=(q.r||Math.min(q.w,q.h)/2)*0.95;
   m+=`<circle cx="${q.x}" cy="${q.y}" r="${R}" fill="#8e918c" stroke="#5c5f5a" stroke-width=".4"/>`;
   for(let i=0;i<9;i++){const a=i*40,rr=R*0.6;m+=`<circle cx="${q.x+rr*Math.cos(a)}" cy="${q.y+rr*Math.sin(a)}" r=".35" fill="#5a5d58"/>`;}
   m+=`<path d="M${q.x-R*0.7},${q.y-R*0.2} A${R*0.75},${R*0.75} 0 0 1 ${q.x+R*0.6},${q.y-R*0.4}" stroke="#1a1a1a" stroke-width=".45" fill="none"/>`;}}
- if(id==='F1'&&c.present){if(c.fault==='open')m+=`<path d="M190,200 l6,-1 l5,2 l4,-1" stroke="#c9c9c9" stroke-width=".6" fill="none"/><path d="M216,200 l5,1 l5,-2 l6,1" stroke="#c9c9c9" stroke-width=".6" fill="none"/><circle cx="205.5" cy="200" r="1" fill="#222"/><circle cx="215.5" cy="200" r="1.1" fill="#222"/><ellipse cx="210" cy="198" rx="5" ry="2.5" fill="rgba(30,30,30,.4)"/>`;
-  else m+=`<path d="M190,200 l5,-1 l5,2 l5,-2 l5,2 l5,-2 l5,2 l5,-1 l5,0" stroke="#d8d8d8" stroke-width=".6" fill="none"/>`;}
+ if(comp.fp==='fuse'&&c.present){m+=T(P0.x-170,P0.y-200,c.fault==='open'?`<path d="M190,200 l6,-1 l5,2 l4,-1" stroke="#c9c9c9" stroke-width=".6" fill="none"/><path d="M216,200 l5,1 l5,-2 l6,1" stroke="#c9c9c9" stroke-width=".6" fill="none"/><circle cx="205.5" cy="200" r="1" fill="#222"/><circle cx="215.5" cy="200" r="1.1" fill="#222"/><ellipse cx="210" cy="198" rx="5" ry="2.5" fill="rgba(30,30,30,.4)"/>`
+  :`<path d="M190,200 l5,-1 l5,2 l5,-2 l5,2 l5,-2 l5,2 l5,-1 l5,0" stroke="#d8d8d8" stroke-width=".6" fill="none"/>`);}
  if(c.present&&p){
   if(comp.type==='resSMD'){const t=twoPin(comp);m+=`<text x="${t.cx}" y="${t.cy+1.2}" text-anchor="middle" fill="#eee" font-size="3.4" font-family="Consolas" ${t.vert?`transform="rotate(90 ${t.cx} ${t.cy})"`:''}>${smdCode(p.ohm)}</text>`;}
-  if(comp.type==='sot23')m+=`<text x="920" y="545.5" text-anchor="middle" fill="#ddd" font-size="4" font-family="Consolas">${p.mark}</text>`;
-  if(comp.type==='ind')m+=`<text x="475" y="331.5" text-anchor="middle" fill="#eee" font-size="5" font-family="Consolas">${p.mark}</text>`;
-  if(comp.type==='sot223')m+=`<text x="540" y="426" text-anchor="middle" fill="#ccc" font-size="5" font-family="Consolas">${p.mark}</text><text x="540" y="434" text-anchor="middle" fill="#999" font-size="3.5" font-family="Consolas">2312 H</text>`;
+  if(comp.type==='sot23')m+=`<text x="${P0.x}" y="${P0.y+15.5}" text-anchor="middle" fill="#ddd" font-size="4" font-family="Consolas">${p.mark}</text>`;
+  if(comp.type==='ind'){const t=twoPin(comp);const big=comp.fp==='1210';m+=`<text x="${t.cx}" y="${t.cy+(big?1.5:1.1)}" text-anchor="middle" fill="#eee" font-size="${big?5:3.4}" font-family="Consolas" ${t.vert?`transform="rotate(90 ${t.cx} ${t.cy})"`:''}>${p.mark}</text>`;}
+  if(comp.type==='sot223'){const tb=pinDef(id,'TAB');m+=T(tb.x-540,tb.y-397,`<text x="540" y="426" text-anchor="middle" fill="#ccc" font-size="5" font-family="Consolas">${p.mark}</text><text x="540" y="434" text-anchor="middle" fill="#999" font-size="3.5" font-family="Consolas">2312 H</text>`);}
  }
  for(const n of c.lifted){const q=pinDef(id,n);m+=`<path d="M${q.x-4},${q.y+2} l2,-1 l2,2 l2,-2 l2,1" stroke="#2a1a05" stroke-width=".5" fill="none"/>`;}
  if(c.residue)for(let i=0;i<6;i++){const [x,y,w,h]=comp.box;m+=`<circle cx="${x+((i*37)%w)}" cy="${y+((i*23)%h)}" r="1.4" fill="rgba(255,230,160,.55)"/>`;}
@@ -1024,16 +1510,20 @@ function microSVG(comp,c){
 }
 function render(){
  if(!IS_BROWSER)return;
- buildUF();const r=S.last;let b='',m='',hits='';
- b+=`<rect x="20" y="60" width="960" height="560" rx="14" fill="url(#pcbG)" stroke="#0e3a22" stroke-width="3"/><rect x="20" y="60" width="960" height="560" rx="14" fill="url(#gndP)" opacity=".35"/>`;
- for(const [x,y] of [[40,80],[960,80],[40,600],[960,600]])b+=`<circle cx="${x}" cy="${y}" r="9" fill="#d6b24a"/><circle cx="${x}" cy="${y}" r="5" fill="#0d1a12"/>`;
- b+=`<text x="40" y="612" class="silkt" opacity=".7">SIM‑CTRL v1.3 · ${new Date().getFullYear()}</text><text x="830" y="612" class="silkt" opacity=".7">⏚ plano de masa</text>`;
- b+=TRACES.map(t=>`<polyline points="${pts(t.p)}" class="trace" stroke-width="${t.w}"/>`).join('');
+ buildUF();const r=S.last;let b='',m='',hits='';const B=BOARD;
+ b+=`<rect x="20" y="60" width="960" height="560" rx="14" fill="url(#pcbG_${B.id})" stroke="${B.edge}" stroke-width="3"/><rect x="20" y="60" width="960" height="560" rx="14" fill="url(#gndP_${B.id})" opacity=".35"/>`;
+ for(const [x,y] of [[40,80],[960,80],[40,600],[960,600]])b+=`<circle cx="${x}" cy="${y}" r="9" fill="#d6b24a"/><circle cx="${x}" cy="${y}" r="5" fill="${B.hole}"/>`;
+ b+=`<text x="40" y="612" class="silkt" opacity=".7">${B.label} · ${new Date().getFullYear()}</text>`;
+ if(B.id==='A')b+=`<text x="830" y="612" class="silkt" opacity=".7">⏚ plano de masa</text>`;
+ b+=TRACES.filter(t=>t.b).map(t=>`<polyline points="${pts(t.p)}" class="traceB" style="stroke:${B.traceB}" stroke-width="${t.w}"/>`).join('');
+ b+=TRACES.filter(t=>!t.b).map(t=>`<polyline points="${pts(t.p)}" class="trace" style="stroke:${B.trace}" stroke-width="${t.w}"/>`).join('');
+ for(const t of TRACES.filter(t=>t.b))for(const q of [t.p[0],t.p[t.p.length-1]])b+=`<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="#d6b24a" stroke="#8a6a1a" stroke-width=".5"/><circle cx="${q[0]}" cy="${q[1]}" r="1.4" fill="#111"/>`;
  for(const comp of COMPS){const c=S.c[comp.id];const [x,y,w,h]=comp.box;
   if(c.corroded)b+=`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/2+12}" ry="${h/2+9}" fill="rgba(140,210,170,.55)"/><g fill="rgba(240,250,240,.8)">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${x+(i*13)%(w+10)-3}" cy="${y+(i*17)%(h+6)}" r="${1.5+(i%3)}"/>`).join('')}</g>`;
   if(c.fault==='burnt')b+=`<ellipse cx="${x+w/2}" cy="${y+h/2}" rx="${w/2+8}" ry="${h/2+10}" fill="url(#scorch)"/>`;
  }
- if(S.traceBreak&&(S.c.R3.corroded||S.c.Q1.corroded))b+=`<ellipse cx="856" cy="512" rx="10" ry="14" fill="rgba(140,210,170,.5)"/>`;
+ const tb=S.traceBreak;const tdx=tb?tb.mark[0]-856:0,tdy=tb?tb.mark[1]-512:0;
+ if(tb&&COMPS.some(c=>S.c[c.id].corroded))b+=T(tdx,tdy,`<ellipse cx="856" cy="512" rx="10" ry="14" fill="rgba(140,210,170,.5)"/>`);
  for(const comp of COMPS){const c=S.c[comp.id];
   b+=silkSVG(comp);
   b+=comp.pins.map(p=>padSVG(comp,c,p)).join('');
@@ -1048,8 +1538,8 @@ function render(){
  for(const x of S.bridges){if(!S.c[x.id].present)continue;const p1=pinDef(x.id,x.a),p2=pinDef(x.id,x.b);const cx=(p1.x+p2.x)/2,cy=(p1.y+p2.y)/2;
   b+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#c9ced3" stroke-width=".7"/>`;
   m+=`<ellipse cx="${cx}" cy="${cy}" rx="${Math.abs(p1.x-p2.x)/2+4}" ry="${Math.abs(p1.y-p2.y)/2+3.2}" fill="url(#solderG)" stroke="#777" stroke-width=".4"/><circle cx="${cx-1.5}" cy="${cy-1.5}" r="1.2" fill="#fff"/>`;}
- if(S.traceBreak&&!traceOk())m+=`<path d="M851,506 l3,2 l-2,2 l3,2 l-2,2 l7,0" stroke="#0d1a12" stroke-width="1.4" fill="none"/><path d="M851,508 l8,3" stroke="#a0662a" stroke-width=".6"/>`;
- if(S.traceBreak&&S.traceBreak.scraped)b+=`<rect x="851" y="497" width="8" height="26" rx="2" fill="#c27a3a"/>`;
+ if(tb&&!traceOk())m+=T(tdx,tdy,`<path d="M851,506 l3,2 l-2,2 l3,2 l-2,2 l7,0" stroke="#0d1a12" stroke-width="1.4" fill="none"/><path d="M851,508 l8,3" stroke="#a0662a" stroke-width=".6"/>`);
+ if(tb&&tb.scraped)b+=T(tdx,tdy,`<rect x="851" y="497" width="8" height="26" rx="2" fill="#c27a3a"/>`);
  for(const j of S.jumpers){const a=pinDef(j.a.id,j.a.n),c2=pinDef(j.b.id,j.b.n);const mx=(a.x+c2.x)/2+18,my=(a.y+c2.y)/2-14;
   b+=`<path d="M${a.x},${a.y} Q${mx},${my} ${c2.x},${c2.y}" stroke="#d9822b" stroke-width="1.8" fill="none"/><circle cx="${a.x}" cy="${a.y}" r="2.6" class="solder"/><circle cx="${c2.x}" cy="${c2.y}" r="2.6" class="solder"/>`;
   if(j.secured)b+=`<path d="M${a.x},${a.y} Q${mx},${my} ${c2.x},${c2.y}" stroke="rgba(60,200,120,.55)" stroke-width="5" fill="none"/>`;}
@@ -1059,18 +1549,23 @@ function render(){
  let pr='';
  for(const [k,col] of [['red','#ef4444'],['black','#e5e7eb']]){const q=S.probes[k];if(!q)continue;const p=pinDef(q.id,q.n);
   pr+=`<g style="pointer-events:none"><line x1="${p.x}" y1="${p.y}" x2="${p.x+(k==='red'?40:-40)}" y2="${p.y+70}" stroke="${k==='red'?'#b91c1c':'#222'}" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="${col}" stroke="#000"/><line x1="${p.x}" y1="${p.y}" x2="${p.x+(k==='red'?8:-8)}" y2="${p.y+14}" stroke="#c0c0c0" stroke-width="2"/></g>`;}
+ if(S.flash&&Date.now()-S.flash.t<900){const sc=svgScale();pr+=`<circle cx="${S.flash.x}" cy="${S.flash.y}" r="${12/sc}" fill="none" stroke="#38bdf8" stroke-width="${3/sc}" style="pointer-events:none"/>`;}
  boardLayer.innerHTML=b+hits+pr;microLayer.innerHTML=m;
  let cs='';
- if(!S.caseOpen){cs+=`<rect x="12" y="52" width="976" height="576" rx="20" fill="#2b3036" stroke="#111" stroke-width="3"/><rect x="40" y="80" width="920" height="520" rx="14" fill="#30363d" stroke="#3c434b"/><text x="500" y="320" text-anchor="middle" fill="#8b949e" font-size="28" font-weight="700">CARCASA CERRADA</text><text x="500" y="352" text-anchor="middle" fill="#8b949e" font-size="15">Usa el destornillador 🪛 en los 4 tornillos</text>`;
+ if(!S.caseOpen){cs+=`<rect x="12" y="52" width="976" height="576" rx="20" fill="#2b3036" stroke="#111" stroke-width="3"/><rect x="40" y="80" width="920" height="520" rx="14" fill="#30363d" stroke="#3c434b"/><text x="500" y="300" text-anchor="middle" fill="#8b949e" font-size="15">${B.name}</text><text x="500" y="332" text-anchor="middle" fill="#8b949e" font-size="28" font-weight="700">CARCASA CERRADA</text><text x="500" y="362" text-anchor="middle" fill="#8b949e" font-size="15">Usa el destornillador 🪛 en los 4 tornillos</text>`;
   [[40,80],[960,80],[40,600],[960,600]].forEach(([x,y],i)=>{if(S.screws[i])cs+=`<g class="hit screw" data-screw="${i}"><circle cx="${x}" cy="${y}" r="13" fill="url(#metalG)" stroke="#555"/><path d="M${x-7},${y} H${x+7} M${x},${y-7} V${y+7}" stroke="#444" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="16" fill="transparent"/></g>`;});}
  caseLayer.innerHTML=cs;
  const la=lensActive()&&mouse.in;lensGroup.setAttribute('display',la?'inline':'none');lensRing.setAttribute('display',la?'inline':'none');
 }
-function updateLens(){if(!lensActive()||!mouse.in)return;const R=90;lensCircle.setAttribute('cx',mouse.x);lensCircle.setAttribute('cy',mouse.y);lensRing.setAttribute('cx',mouse.x);lensRing.setAttribute('cy',mouse.y);lensCircle.setAttribute('r',R);lensRing.setAttribute('r',R);
- lensInner.setAttribute('transform',`translate(${mouse.x},${mouse.y}) scale(${S.zoom}) translate(${-mouse.x},${-mouse.y})`);}
+function svgScale(){const m=svg&&svg.getScreenCTM();return m&&m.a?m.a:1;}
+function updateLens(){if(!lensActive()||!mouse.in)return;const sc=svgScale();const R=(document.body.classList.contains('mobile')?78:110)/sc;
+ const cx=mouse.x,cy=mouse.touch?mouse.y-R-34/sc:mouse.y;
+ lensCircle.setAttribute('cx',cx);lensCircle.setAttribute('cy',cy);lensRing.setAttribute('cx',cx);lensRing.setAttribute('cy',cy);lensCircle.setAttribute('r',R);lensRing.setAttribute('r',R);lensRing.setAttribute('stroke-width',8/sc);
+ lensInner.setAttribute('transform',`translate(${cx},${cy}) scale(${S.zoom}) translate(${-mouse.x},${-mouse.y})`);}
 
 let lastBeep=false,audioCtx=null;
 function beep(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=2600;g.gain.value=0.06;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.18);}catch(e){}}
+function click(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=140;g.gain.value=0.035;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.012);}catch(e){}}
 let errWarned=0;
 function updatePanels(){
  const rd=meterRead();$('#mmVal').textContent=rd.txt;$('#mmUnit').textContent=rd.unit;
@@ -1083,15 +1578,20 @@ function updatePanels(){
  $('#psuV').textContent=(on?r.vout:0).toFixed(2)+' V';$('#psuI').textContent=(on?r.I:0).toFixed(3)+' A';
  const md=$('#psuMode');md.textContent=on?(r.cc?'CC':'CV'):'OFF';md.className='badge '+(on?(r.cc?'cc':'cv'):'');
  $('#psuBtn').textContent=on?'Apagar salida':'Encender salida';$('#psuBtn').classList.toggle('on',on);
+ $('#psuNom').textContent=`Esta placa (${BOARD.short}) se alimenta a ${BOARD.vin} V.`;
  $('#sEsd').classList.toggle('on',S.safety.esd);$('#sGog').classList.toggle('on',S.safety.goggles);$('#sFume').classList.toggle('on',S.safety.fume);
  $('#sEsd').textContent=(S.safety.esd?'✔ ':'')+'Pulsera ESD';$('#sGog').textContent=(S.safety.goggles?'✔ ':'')+'Gafas';$('#sFume').textContent=(S.safety.fume?'✔ ':'')+'Extractor';
  $('#score').textContent=S.score;
+ $('#hudVal').textContent=rd.txt+(rd.unit?' '+rd.unit:'');$('#hudMode').textContent=$('#mmMode').textContent;
+ $('#hudRed').classList.toggle('sel',nextProbe==='red');$('#hudBlack').classList.toggle('sel',nextProbe==='black');
+ const hp=$('#hudPsu');hp.textContent=on?`${r.vout.toFixed(1)}V ${(r.I*1000).toFixed(0)}mA${r.cc?' CC':''}`:`OFF · ${S.power.v.toFixed(1)}V`;hp.classList.toggle('cc',!!(on&&r.cc));$('#hudPwr').classList.toggle('on',on);
  if(S.sel)showInfo(S.sel);
 }
 function showInfo(id){
  const comp=COMP[id],c=S.c[id];let t=`<b>${id}</b> · ${KINDNAME[comp.kind]}\nBOM: ${comp.bom}\n`;
  if(!comp.fixed){t+=`Huella: ${FPNAME[comp.fp]}\nEstado: ${!c.present?(c.padState==='dirty'?'retirado · pads sucios':'retirado · pads limpios'):!c.soldered?'colocado sin soldar':c.desoldered?'desoldado (listo para pinzas)':'soldado'}\n`;
-  if(c.present)t+=`Pieza montada: ${comp.kind==='ic'?'MCU‑8 (el firmware no se ve desde fuera)':PARTS[c.part].name}${comp.fp==='res-tht'&&!c.fault?` (bandas: ${resBands(PARTS[c.part].ohm).map(d=>BANDS[d][0]).join('‑')}‑oro)`:''}\n`;
+  const p=PARTS[c.part];
+  if(c.present)t+=`Pieza montada: ${p.prog!==undefined?p.mark+' (el firmware no se ve desde fuera)':p.name}${comp.fp==='res-tht'&&!c.fault?` (bandas: ${resBands(p.ohm).map(d=>BANDS[d][0]).join('‑')}‑oro)`:''}\n`;
   const f=[];if(c.flux)f.push('flux aplicado');if(c.tinned)f.push('estaño aportado');if(c.residue)f.push('restos de flux');if(c.longLeads)f.push('patas sin recortar');if(c.corroded)f.push('corrosión');if(f.length)t+='Notas: '+f.join(', ');}
  $('#info').innerHTML=t;
 }
@@ -1108,16 +1608,20 @@ function describe(id,micro){
   if(F==='melted')L.push('Plástico deformado por el calor.');
   if(c.corroded)L.push('Corrosión verde‑blanquecina alrededor de los pads y la pista cercana.');
   if(c.longLeads)L.push('Las patas sobresalen demasiado: hay que recortarlas.');
-  if(comp.kind==='ecap'&&p&&F!=='exploded')L.push(`Impreso en la carcasa: ${p.uf} µF ${p.v} V. Franja clara = negativo.`);
+  if(comp.kind==='ecap'&&p&&F!=='exploded')L.push(`Impreso en la carcasa: ${String(p.uf).replace('.',',')} µF ${p.v} V. Franja clara = negativo.`);
   if(comp.kind==='reg'&&p&&comp.type==='to220')L.push(`Marcado: ${p.mark}.`);
+  if(comp.kind==='relay'&&p)L.push(`Impreso en la carcasa: ${p.mark} (bobina de ${p.coil} V).`);
+  if(comp.kind==='btn'&&!micro)L.push('Pulsador táctil. Con ✋ lo pulsas un momento.');
+  if(comp.type==='do41'&&!micro)L.push('Diodo axial: la banda gris marca el cátodo (K).');
   if(micro){
    if(c.joint==='cold')L.push(`Soldadura fría en ${c.coldPins.length===comp.pins.length?'las uniones':'el pin '+c.coldPins.join(', ')}: superficie granulada y opaca, con una grieta en anillo alrededor de la pata.`);
    for(const b of S.bridges.filter(b=>b.id===id))L.push(`¡Puente de estaño entre los pines ${b.a} y ${b.b}!`);
-   if(id==='F1')L.push(F==='open'?'El filamento interno está roto y ennegrecido en el centro.':'Filamento interno intacto.');
-   if(S.traceBreak&&!traceOk()&&['U3','R3'].includes(id))L.push('Microfisura en la pista que va del pin 5 de U3 hacia R3: el cobre está cortado.');
+   if(comp.fp==='fuse')L.push(F==='open'?'El filamento interno está roto y ennegrecido en el centro.':'Filamento interno intacto.');
+   if(comp.fp==='1206')L.push('Fusible SMD: el elemento interior no se ve. Comprueba la continuidad con el multímetro.');
+   if(S.traceBreak&&!traceOk()&&S.traceBreak.scrapeAt.includes(id))L.push(S.traceBreak.desc||'Microfisura en una pista que sale de aquí: el cobre está cortado.');
    if(p&&comp.fp==='res-tht'&&F!=='burnt')L.push(`Bandas: ${resBands(p.ohm).map(d=>BANDS[d][0]).join(', ')}, oro.`);
    if(p&&comp.type==='resSMD')L.push(`Código impreso: "${smdCode(p.ohm)}".`);
-   if(p&&p.mark&&['sot23','ind','sot223','soic8'].includes(comp.type))L.push(`Marcado: "${p.mark}".`);
+   if(p&&p.mark&&['sot23','ind','sot223','soic8','to92'].includes(comp.type))L.push(`Marcado: "${p.mark}".`);
    if(comp.kind==='mlcc')L.push('Los condensadores cerámicos no llevan marcado: consulta la BOM.');
    if(comp.type==='soic8'||comp.type==='sot223'||comp.type==='sot23')L.push('Fíjate en la marca del pin 1 / orientación respecto a la serigrafía.');
    if(comp.polar)L.push(c.orient===0?'La marca de polaridad coincide con la serigrafía.':'La marca de polaridad queda en el lado contrario al de la serigrafía.');
@@ -1146,25 +1650,32 @@ function partPreview(pid,orient){
  switch(p.kind){
   case 'res':if(p.fp==='res-tht'){const bd=resBands(p.ohm);s=`<line x1="10" y1="30" x2="110" y2="30" stroke="#bbb" stroke-width="2"/><rect x="30" y="20" width="60" height="20" rx="9" fill="#dcc391"/>${bd.map((d,i)=>`<rect x="${40+i*10}" y="20.5" width="5" height="19" fill="${BANDS[d][1]}"/>`).join('')}<rect x="78" y="20.5" width="4" height="19" fill="#c9a227"/>`;}
    else s=`<rect x="35" y="20" width="50" height="22" fill="#151515"/><rect x="35" y="20" width="7" height="22" class="metal"/><rect x="78" y="20" width="7" height="22" class="metal"/><text x="60" y="36" text-anchor="middle" fill="#eee" font-size="12" font-family="Consolas">${smdCode(p.ohm)}</text><text x="60" y="56" text-anchor="middle" fill="#cde" font-size="9">${p.fp}</text>`;break;
-  case 'fuse':s=`<rect x="20" y="20" width="14" height="22" class="metal"/><rect x="86" y="20" width="14" height="22" class="metal"/><rect x="30" y="21" width="60" height="20" rx="4" fill="rgba(215,235,255,.5)"/><line x1="30" y1="31" x2="90" y2="31" stroke="#ddd"/><text x="60" y="56" text-anchor="middle" fill="#fff" font-size="10">${p.rating<1?p.rating*1000+' mA':p.rating+' A'}</text>`;break;
-  case 'diode':s=p.fp==='do41'?`<line x1="5" y1="30" x2="115" y2="30" stroke="#bbb" stroke-width="2"/><rect x="40" y="22" width="40" height="16" rx="3" fill="#222"/><rect x="72" y="22" width="5" height="16" fill="#ccc"/>`:`<rect x="35" y="16" width="50" height="28" rx="2" fill="#2a2a2a"/><rect x="${orient?77:38}" y="17" width="5" height="26" fill="#ccc"/><text x="60" y="56" text-anchor="middle" fill="#fff" font-size="9">${p.fp==='sma'?'SMA':''}</text>`;break;
-  case 'ecap':s=`<circle cx="60" cy="30" r="24" fill="#1c3f8c"/><path d="${orient?arcSeg(60,30,24,125,235):arcSeg(60,30,24,-55,55)}" fill="#a9bde8"/><circle cx="60" cy="30" r="14" fill="url(#capTop)"/><text x="60" y="34" text-anchor="middle" font-size="8" fill="#123">${p.uf}µ ${p.v}V</text>`;break;
+  case 'fuse':s=p.fp==='1206'?`<rect x="38" y="18" width="44" height="24" fill="#efe6cf"/><rect x="38" y="18" width="8" height="24" class="metal"/><rect x="74" y="18" width="8" height="24" class="metal"/><text x="60" y="56" text-anchor="middle" fill="#fff" font-size="10">${p.rating<1?p.rating*1000+' mA':p.rating+' A'} · 1206</text>`
+   :`<rect x="20" y="20" width="14" height="22" class="metal"/><rect x="86" y="20" width="14" height="22" class="metal"/><rect x="30" y="21" width="60" height="20" rx="4" fill="rgba(215,235,255,.5)"/><line x1="30" y1="31" x2="90" y2="31" stroke="#ddd"/><text x="60" y="56" text-anchor="middle" fill="#fff" font-size="10">${p.rating<1?p.rating*1000+' mA':p.rating+' A'}</text>`;break;
+  case 'diode':s=p.fp==='do41'?`<line x1="5" y1="30" x2="115" y2="30" stroke="#bbb" stroke-width="2"/><rect x="40" y="22" width="40" height="16" rx="3" fill="#222"/><rect x="72" y="22" width="5" height="16" fill="#ccc"/><text x="60" y="56" text-anchor="middle" fill="#fff" font-size="9">banda = cátodo</text>`:`<rect x="35" y="16" width="50" height="28" rx="2" fill="#2a2a2a"/><rect x="${orient?77:38}" y="17" width="5" height="26" fill="#ccc"/><text x="60" y="56" text-anchor="middle" fill="#fff" font-size="9">${p.fp==='sma'?'SMA':''}</text>`;break;
+  case 'ecap':s=`<circle cx="60" cy="30" r="24" fill="#1c3f8c"/><path d="${orient?arcSeg(60,30,24,125,235):arcSeg(60,30,24,-55,55)}" fill="#a9bde8"/><circle cx="60" cy="30" r="14" fill="url(#capTop)"/><text x="60" y="34" text-anchor="middle" font-size="8" fill="#123">${String(p.uf).replace('.',',')}µ ${p.v}V</text>`;break;
   case 'reg':s=p.fp==='to220'?`<rect x="35" y="4" width="50" height="16" class="metal"/><rect x="35" y="18" width="50" height="30" fill="#1b1b1b"/><text x="60" y="36" text-anchor="middle" fill="#bbb" font-size="8">${p.mark}</text>`:`<rect x="42" y="6" width="36" height="10" class="metal"/><rect x="35" y="16" width="50" height="28" fill="#1b1b1b"/><text x="60" y="33" text-anchor="middle" fill="#bbb" font-size="7">${p.mark}</text>`;break;
   case 'led':s=p.fp==='led5'?`<circle cx="60" cy="30" r="20" fill="${p.color}" fill-opacity=".7"/><line x1="${orient?42:78}" y1="14" x2="${orient?42:78}" y2="46" stroke="#123" stroke-width="3"/><text x="60" y="58" text-anchor="middle" fill="#fff" font-size="8">plano = cátodo</text>`:`<rect x="45" y="14" width="30" height="34" fill="#eefbee"/><rect x="47" y="${orient?16:41}" width="26" height="5" fill="#2f9a3f"/><rect x="45" y="14" width="30" height="5" class="metal"/><rect x="45" y="43" width="30" height="5" class="metal"/><circle cx="60" cy="31" r="5" fill="${p.color}" opacity=".7"/>`;break;
   case 'ind':s=`<rect x="38" y="16" width="44" height="28" fill="#4a4d52"/><text x="60" y="35" text-anchor="middle" fill="#eee" font-size="10">${p.mark}</text><text x="60" y="56" text-anchor="middle" fill="#cde" font-size="9">${p.fp}</text>`;break;
   case 'mlcc':s=`<rect x="40" y="20" width="40" height="18" fill="#c8a878"/><rect x="40" y="20" width="7" height="18" class="metal"/><rect x="73" y="20" width="7" height="18" class="metal"/><text x="60" y="54" text-anchor="middle" fill="#cde" font-size="9">${p.fp}</text>`;break;
-  case 'ic':s=`${[0,1,2,3].map(i=>`<rect x="30" y="${14+i*9}" width="8" height="3" class="metal"/><rect x="82" y="${14+i*9}" width="8" height="3" class="metal"/>`).join('')}<rect x="38" y="10" width="44" height="40" fill="#1b1b1b"/><circle cx="${orient?75:45}" cy="${orient?43:17}" r="2.5" fill="#666"/><text x="60" y="33" text-anchor="middle" fill="#aaa" font-size="8">MCU-8</text>`;break;
+  case 'ic':s=`${[0,1,2,3].map(i=>`<rect x="30" y="${14+i*9}" width="8" height="3" class="metal"/><rect x="82" y="${14+i*9}" width="8" height="3" class="metal"/>`).join('')}<rect x="38" y="10" width="44" height="40" fill="#1b1b1b"/><circle cx="${orient?75:45}" cy="${orient?43:17}" r="2.5" fill="#666"/><text x="60" y="33" text-anchor="middle" fill="#aaa" font-size="8">${p.mark}</text>`;break;
   case 'bjt':s=p.fp==='to92'?`<path d="M40,15 h40 v25 a20,10 0 0 1 -40,0z" fill="#1b1b1b"/><text x="60" y="30" text-anchor="middle" fill="#bbb" font-size="7">${p.mark}</text>`:`<rect x="45" y="20" width="30" height="20" fill="#1b1b1b"/><rect x="58" y="12" width="4" height="8" class="metal"/><rect x="48" y="40" width="4" height="8" class="metal"/><rect x="68" y="40" width="4" height="8" class="metal"/><text x="60" y="34" text-anchor="middle" fill="#ddd" font-size="8">${p.mark}</text>`;break;
+  case 'relay':s=`<rect x="25" y="8" width="70" height="44" rx="3" fill="#1f4fb0"/><text x="60" y="26" text-anchor="middle" fill="#e8eefc" font-size="8" font-family="Consolas">${p.mark}</text><text x="60" y="40" text-anchor="middle" fill="#bcd" font-size="7">bobina ${p.coil} V</text>`;break;
+  case 'btn':{const z=p.fp==='btn6'?13:22;s=`<rect x="${60-z}" y="${30-z}" width="${2*z}" height="${2*z}" rx="2" class="metal"/><circle cx="60" cy="30" r="${z*0.6}" fill="#1b1b1b"/>`;break;}
  }
  return `<svg viewBox="0 0 120 62">${s}</svg>`;
 }
 function orientPreview(comp,orient){
- let s='';
+ let s='';const id=comp.id;
  switch(comp.type){
   case 'ecap':s=`<circle cx="100" cy="60" r="40" fill="none" stroke="#ecede2" stroke-width="2"/><text x="40" y="66" fill="#ecede2" font-size="22" font-weight="700">+</text><circle cx="100" cy="60" r="34" fill="#1c3f8c" opacity=".9"/><path d="${orient?arcSeg(100,60,34,125,235):arcSeg(100,60,34,-55,55)}" fill="#a9bde8"/><circle cx="100" cy="60" r="20" fill="url(#capTop)"/><text x="100" y="118" text-anchor="middle" fill="#ecede2" font-size="11">Serigrafía: + a la izquierda</text>`;break;
   case 'sma':s=`<path d="M150,40 l12,0 l-6,-12 z M148,26 h16" fill="none" stroke="#ecede2" stroke-width="2"/><text x="140" y="60" fill="#ecede2" font-size="10">K arriba</text><rect x="80" y="20" width="40" height="80" fill="#2a2a2a"/><rect x="82" y="${orient?88:24}" width="36" height="8" fill="#ccc"/><text x="100" y="118" text-anchor="middle" fill="#ecede2" font-size="11">Banda del diodo = cátodo (K)</text>`;break;
-  case 'led5':s=`<circle cx="100" cy="55" r="34" fill="none" stroke="#ecede2" stroke-width="2"/><line x1="134" y1="30" x2="134" y2="80" stroke="#ecede2" stroke-width="3"/><circle cx="100" cy="55" r="28" fill="#ff2a2a" fill-opacity=".7"/><line x1="${orient?72:128}" y1="35" x2="${orient?72:128}" y2="75" stroke="#123" stroke-width="5"/><text x="100" y="118" text-anchor="middle" fill="#ecede2" font-size="11">Lado plano = cátodo (serigrafía a la derecha)</text>`;break;
-  case 'led0805':s=`<line x1="80" y1="100" x2="120" y2="100" stroke="#ecede2" stroke-width="4"/><rect x="85" y="20" width="30" height="72" fill="#eefbee"/><rect x="87" y="${orient?24:80}" width="26" height="8" fill="#2f9a3f"/><text x="100" y="118" text-anchor="middle" fill="#ecede2" font-size="11">Marca verde = cátodo (barra abajo)</text>`;break;
+  case 'do41':{const t=twoPin(comp);const kp=pinDef(id,'K');const kFirst=t.vert?kp.y<t.cy:kp.x<t.cx;const kTop=orient?!kFirst:kFirst;
+   s=`<rect x="70" y="14" width="60" height="94" fill="none" stroke="#ecede2" stroke-width="2"/><line x1="70" y1="${kFirst?28:94}" x2="130" y2="${kFirst?28:94}" stroke="#ecede2" stroke-width="4"/><line x1="100" y1="0" x2="100" y2="125" stroke="#bbb" stroke-width="3"/><rect x="84" y="20" width="32" height="82" rx="5" fill="#1d1d1d"/><rect x="84" y="${kTop?24:88}" width="32" height="9" fill="#c9c9c9"/><text x="150" y="${kFirst?32:98}" fill="#ecede2" font-size="11">K</text><text x="100" y="121" text-anchor="middle" fill="#ecede2" font-size="10">Banda = cátodo · debe coincidir con la serigrafía</text>`;
+   s=`<g transform="${t.vert?'':'rotate(-90 100 62)'}">${s}</g>`;if(!t.vert)s+=`<text x="100" y="121" text-anchor="middle" fill="#ecede2" font-size="10"></text>`;break;}
+  case 'led5':s=`<circle cx="100" cy="55" r="34" fill="none" stroke="#ecede2" stroke-width="2"/><line x1="134" y1="30" x2="134" y2="80" stroke="#ecede2" stroke-width="3"/><circle cx="100" cy="55" r="28" fill="${PARTS[S.c[id].part]?.color||'#ff2a2a'}" fill-opacity=".7"/><line x1="${orient?72:128}" y1="35" x2="${orient?72:128}" y2="75" stroke="#123" stroke-width="5"/><text x="100" y="118" text-anchor="middle" fill="#ecede2" font-size="11">Lado plano = cátodo (serigrafía a la derecha)</text>`;break;
+  case 'led0805':{const kBot=pinDef(id,'K').y>pinDef(id,'A').y;const mBot=orient?!kBot:kBot;
+   s=`<line x1="80" y1="${kBot?100:12}" x2="120" y2="${kBot?100:12}" stroke="#ecede2" stroke-width="4"/><rect x="85" y="20" width="30" height="72" fill="#eefbee"/><rect x="87" y="${mBot?80:24}" width="26" height="8" fill="#2f9a3f"/><text x="100" y="118" text-anchor="middle" fill="#ecede2" font-size="11">Marca verde = cátodo (barra ${kBot?'abajo':'arriba'})</text>`;break;}
   case 'soic8':s=`<rect x="60" y="15" width="80" height="85" fill="none" stroke="#ecede2" stroke-width="2"/><circle cx="50" cy="20" r="4" fill="#ecede2"/><rect x="66" y="20" width="68" height="75" fill="#1b1b1b"/><circle cx="${orient?124:76}" cy="${orient?85:30}" r="5" fill="#777"/><text x="100" y="118" text-anchor="middle" fill="#ecede2" font-size="11">Punto = pin 1 (serigrafía arriba‑izq.)</text>`;break;
  }
  return `<svg viewBox="0 0 200 125">${s}</svg>`;
@@ -1190,29 +1701,297 @@ function modal(html){$('#mBody').innerHTML=html;$('#modal').hidden=false;}
 
 /* ---- pantallas informativas ---- */
 function stars(sc){return sc>=900?3:sc>=700?2:1;}
+function firstOfBoard(i){return i===0||(LEVELS[i].board||'A')!==(LEVELS[i-1].board||'A');}
+function isUnlocked(i){return firstOfBoard(i)||progress[i-1]!==undefined||progress.all;}
 function showLevels(){
- let h=`<h2>🗂 Niveles</h2><p class="small">De menor a mayor dificultad. Cada nivel desbloquea el siguiente.</p><div class="lvls">`;
- LEVELS.forEach((L,i)=>{const best=progress[i];const unlocked=i===0||progress[i-1]!==undefined||progress.all;
-  h+=`<div class="lvl ${unlocked?'':'locked'}" data-l="${i}"><b>${i+1}. ${L.title}</b><span class="small">${'●'.repeat(L.diff)}${'○'.repeat(5-L.diff)}</span><div class="small">${L.skills.join(' · ')}</div>${best!==undefined?`<div class="stars">${'★'.repeat(stars(best))}${'☆'.repeat(3-stars(best))} <span class="small">${best} pts</span></div>`:''}</div>`;});
+ let h=`<h2>🗂 Niveles</h2><p class="small">Tres placas distintas. El primer nivel de cada placa está siempre abierto; dentro de cada placa, cada nivel desbloquea el siguiente.</p>`;
+ let cur=null;
+ LEVELS.forEach((L,i)=>{const bid=L.board||'A';
+  if(bid!==cur){if(cur!==null)h+='</div>';cur=bid;const B=BOARDS[bid];h+=`<div class="bgrp"><span class="sw" style="background:${B.swatch}"></span><div><b>${B.name}</b><div class="small">${B.desc}</div></div></div><div class="lvls">`;}
+  const best=progress[i];const un=isUnlocked(i);
+  h+=`<div class="lvl ${un?'':'locked'}" data-l="${i}"><b>${i+1}. ${L.title}</b><span class="small">${'●'.repeat(L.diff)}${'○'.repeat(5-L.diff)}</span><div class="small">${L.skills.join(' · ')}</div>${best!==undefined?`<div class="stars">${'★'.repeat(stars(best))}${'☆'.repeat(3-stars(best))} <span class="small">${best} pts</span></div>`:''}</div>`;});
  h+=`</div><p style="margin-top:12px"><button id="unlockAll">🔓 Desbloquear todos</button></p>`;
  modal(h);
  document.querySelectorAll('.lvl').forEach(el=>el.onclick=()=>{if(el.classList.contains('locked'))return;startLevel(+el.dataset.l);});
  $('#unlockAll').onclick=()=>{progress.all=1;saveProgress();showLevels();};
 }
-function showBrief(){const L=LEVELS[S.level];
- modal(`<h2>📋 Nivel ${S.level+1}: ${L.title}</h2><p class="small">${'●'.repeat(L.diff)}${'○'.repeat(5-L.diff)}</p>
+function showBrief(){const L=LEVELS[S.level];const newBoard=firstOfBoard(S.level)&&S.level>0;
+ modal(`<h2>📋 Nivel ${S.level+1}: ${L.title}</h2><p class="small">${'●'.repeat(L.diff)}${'○'.repeat(5-L.diff)} <span class="btag" style="background:${BOARD.swatch}">${BOARD.short} · ${BOARD.vin} V</span></p>
+ ${newBoard?`<div class="brief" style="font-style:normal;border-left-color:var(--warn)">🆕 <b>Placa nueva: ${BOARD.name}.</b> ${BOARD.desc} Antes de tocar nada, abre 📐 <b>Esquema / BOM</b> para ver cómo funciona y qué medidas son normales.</div><p></p>`:''}
  <div class="brief">El cliente dice: ${L.brief}</div>
  <h3>Qué vas a aprender</h3><p>${L.learn}</p><p>${L.skills.map(s=>`<span class="goal">${s}</span>`).join('')}</p>
- <h3>Método de trabajo (del tutorial)</h3><ol><li><b>Seguridad</b>: pulsera ESD, gafas, extractor. Nunca soldar con la placa alimentada.</li><li><b>Desmontaje</b>: abre la carcasa con el destornillador.</li><li><b>Inspección visual</b> a simple vista y con microscopio: quemaduras, condensadores hinchados, pistas rotas, soldaduras frías.</li><li><b>Medidas</b>: sin alimentación (resistencia/continuidad/diodo/capacidad) y con alimentación limitada (tensiones).</li><li><b>Retirar</b> la pieza defectuosa (bomba para THT, aire caliente para SMD) y <b>limpiar pads</b>.</li><li><b>Instalar</b> el recambio correcto (BOM + orientación), soldar y <b>recortar patas</b>.</li><li><b>Reparar pistas</b> si hace falta: limpiar, raspar máscara, cable puente, máscara UV.</li><li><b>Probar</b> y <b>limpiar</b> con alcohol isopropílico; dejar secar.</li></ol>
+ <h3>Método de trabajo (del tutorial)</h3><ol><li><b>Seguridad</b>: pulsera ESD, gafas, extractor. Nunca soldar con la placa alimentada.</li><li><b>Desmontaje</b>: abre la carcasa con el destornillador.</li><li><b>Inspección visual</b> a simple vista y con microscopio: quemaduras, condensadores hinchados, pistas rotas, soldaduras frías.</li><li><b>Medidas</b>: sin alimentación (resistencia/continuidad/diodo/capacidad) y con alimentación limitada (tensiones). Esta placa se alimenta a <b>${BOARD.vin} V</b>.</li><li><b>Retirar</b> la pieza defectuosa (bomba para THT, aire caliente para SMD) y <b>limpiar pads</b>.</li><li><b>Instalar</b> el recambio correcto (BOM + orientación), soldar y <b>recortar patas</b>.</li><li><b>Reparar pistas</b> si hace falta: limpiar, raspar máscara, cable puente, máscara UV.</li><li><b>Probar</b> y <b>limpiar</b> con alcohol isopropílico; dejar secar.</li></ol>
  <p style="text-align:right"><button class="primary" id="go">¡A trabajar!</button></p>`);$('#go').onclick=closeModal;}
 function showHint(){const L=LEVELS[S.level];if(S.hints>=L.hints.length){toast('No hay más pistas para este nivel.');return;}
  const h=L.hints[S.hints];S.hints++;pen(30,`Pista ${S.hints} usada`);modal(`<h2>💡 Pista ${S.hints}/${L.hints.length}</h2><p>${h}</p>${L.hints.slice(0,S.hints-1).map((x,i)=>`<p class="small">Pista ${i+1}: ${x}</p>`).join('')}`);}
+/* Medidas de referencia calculadas sobre una placa sana */
+function healthyRef(){
+ const save=S;const h=newState(save.level);h.power={on:true,v:BOARD.vin,ilim:1};h.time=0;S=h;
+ let rows=[],I=0;
+ try{const r=compute(BOARD.vin);I=r.I;buildUF();fillRootV(r);const g=pinNode('TP4','1');
+  rows=COMPS.filter(c=>c.kind==='tp'&&c.txt!=='GND').map(c=>{const n=pinNode(c.id,'1');const v=c.refV||(nodeV(n).toFixed(2).replace('.',',')+' V');const R=fmtR(effR(n,g));return [`${c.id} ${c.txt}`,v,R.txt==='O.L'?'O.L':`≈ ${R.txt.replace('.',',')} ${R.unit}`];});
+ }finally{S=save;}
+ return {rows,I};
+}
 function showSchematic(){
  const bom=COMPS.filter(c=>!c.fixed||c.kind==='conn').map(c=>`<tr><td><b>${c.id}</b></td><td>${c.bom}</td><td>${c.fixed?'—':FPNAME[c.fp]}</td></tr>`).join('');
- modal(`<h2>📐 Esquema y lista de materiales (BOM)</h2>
+ const ref=healthyRef();
+ const rows=ref.rows.concat(BOARD.extras).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ modal(`<h2>📐 ${BOARD.name}: esquema y lista de materiales (BOM)</h2>
  <svg viewBox="0 0 900 380" style="width:100%;background:#f7f5ee;border-radius:8px">
- <style>.w{stroke:#222;stroke-width:2;fill:none}.b{fill:#fff;stroke:#222;stroke-width:1.5}.t{font:12px Consolas;fill:#111}.n{font:bold 12px Consolas;fill:#0a5}</style>
- <path class="w" d="M70,60 H110 M170,60 H420 M500,60 H880"/>
+ <style>.w{stroke:#222;stroke-width:2;fill:none}.b{fill:#fff;stroke:#222;stroke-width:1.5}.t{font:12px Consolas,monospace;fill:#111}.n{font:bold 12px Consolas,monospace;fill:#0a5}</style>
+ ${BOARD.schematic}</svg>
+ <h3>Medidas de referencia en una placa sana</h3>
+ <table><tr><th>Punto</th><th>Con alimentación (${BOARD.vin} V, negra en GND)</th><th>Sin alimentación: resistencia a GND</th></tr>${rows}
+ <tr><td>Consumo total</td><td>≈ ${Math.round(ref.I*1000)} mA</td><td></td></tr></table>
+ <h3>BOM</h3><table><tr><th>Ref.</th><th>Descripción</th><th>Huella</th></tr>${bom}</table>`);
+}
+function showManual(){modal(`<h2>📘 Manual del taller</h2>
+<h3>Herramientas</h3><table>
+<tr><td>✋ Inspección</td><td>Inspección visual a simple vista: zonas quemadas o descoloridas, condensadores hinchados, corrosión, piezas reventadas. Sobre un pulsador, lo pulsa un momento.</td></tr>
+<tr><td>🔬 Microscopio</td><td>Lupa sobre el cursor (rueda del ratón = zoom). Revela soldaduras frías (anillo agrietado y opaco), puentes de estaño, filamentos de fusibles, microfisuras en pistas y códigos SMD. Clic = descripción detallada.</td></tr>
+<tr><td>📟 Multímetro</td><td><b>V⎓</b> tensión (con alimentación). <b>Ω</b> resistencia, <b>🔊</b> continuidad (pita &lt; 30 Ω), <b>⯈|</b> diodo (unión de silicio ≈ 0,5‑0,7 V en directa, Schottky ≈ 0,2‑0,4 V, O.L en inversa), <b>⊣⊢</b> capacidad: todos estos <b>sin alimentación</b>. En placa las piezas en paralelo influyen en la medida.</td></tr>
+<tr><td>🔌 Fuente</td><td>Alimenta con la tensión nominal de cada placa (12 V las dos primeras, <b>5 V la placa USB</b>) y un <b>límite de corriente bajo</b>. Si entra en CC (limitación), hay un corto o consumo excesivo. Inyectar corriente en un corto calienta al culpable.</td></tr>
+<tr><td>🪛 Destornillador</td><td>Abre la carcasa (4 tornillos).</td></tr>
+<tr><td>🖊️ Soldador</td><td>Suelda y repasa (refluye) uniones. Mantén pulsado y suelta en la zona verde. 320‑360 °C es lo habitual con estaño con plomo; piezas con mucha masa térmica (planos de masa, TO‑220, relés) necesitan más temperatura o más tiempo. Por encima de 420 °C se oxida la punta y se levantan pads.</td></tr>
+<tr><td>🧵 Hilo de estaño</td><td>Aporta estaño antes de soldar una pieza nueva. Una buena unión es lisa, brillante y cóncava.</td></tr>
+<tr><td>🍯 Flux</td><td>Limpia químicamente los óxidos y hace que el estaño fluya: amplía la zona verde y evita puentes. Deja residuos que hay que limpiar.</td></tr>
+<tr><td>💉 Bomba desoldadora</td><td>Para THT: calienta la unión y aspira el estaño, liberando los agujeros.</td></tr>
+<tr><td>🧶 Malla desoldadora</td><td>Trenza de cobre que absorbe estaño: limpia pads o retira puentes. Necesita flux.</td></tr>
+<tr><td>💨 Aire caliente</td><td>Para SMD: funde todos los pines a la vez. 330‑380 °C. <b>Caudal bajo</b> con piezas pequeñas: con caudal alto salen volando las vecinas. Demasiado calor derrite plásticos cercanos.</td></tr>
+<tr><td>🥢 Pinzas</td><td>Retiran una pieza cuando el estaño está fundido, y colocan recambios (abren el cajón de piezas). Revisa siempre la <b>orientación</b>.</td></tr>
+<tr><td>✂️ Alicate de corte</td><td>Recorta las patas sobrantes de las piezas THT tras soldar.</td></tr>
+<tr><td>🧴 Alcohol isopropílico + cepillo</td><td>Limpia flux y corrosión. Truco de diagnóstico: con la placa alimentada (corriente limitada), el alcohol se evapora al instante sobre el componente que se calienta. Deja secar antes de alimentar.</td></tr>
+<tr><td>🔪 Rasqueta</td><td>Raspa la máscara de soldadura para dejar cobre a la vista donde soldar un puente.</td></tr>
+<tr><td>〰️ Cable puente</td><td>Hilo fino que restaura una pista rota o un pad arrancado: clic en un punto y luego en otro de la <b>misma red</b>.</td></tr>
+<tr><td>🔦 Máscara UV</td><td>Fija y aísla el cable puente.</td></tr>
+<tr><td>🦺 Seguridad</td><td>Pulsera ESD (obligatoria con semiconductores sensibles: reguladores SMD, integrados y transistores), gafas y extractor de humos.</td></tr></table>
+<h3>Cómo leer las medidas</h3><ul>
+<li><b>Fusible bueno</b>: ~0 Ω / pita. Abierto: O.L. Los fusibles SMD no se ven por dentro: mide siempre.</li>
+<li><b>Resistencia</b>: compara con la BOM. En placa puede leer algo menos por caminos en paralelo, nunca más. Quemada: O.L o valores enormes.</li>
+<li><b>Electrolíticos</b>: mide capacidad; un valor muy bajo o un tope abombado = cambiar. Respeta la polaridad (franja = negativo) y una tensión nominal con margen.</li>
+<li><b>Diodos y transistores</b> (modo diodo): 0,5‑0,7 V en directa y O.L en inversa. 0,000 en ambos sentidos = corto. O.L en ambos sentidos = abierto. En un NPN, roja en la base y negra en E o C.</li>
+<li><b>Puente rectificador</b>: con continua, conducen dos diodos a la vez y caen ≈1,4 V. Un diodo en corto funde el fusible.</li>
+<li><b>Relés</b>: la bobina mide decenas o cientos de ohmios entre sus dos pines. En reposo, COM‑NO no deben tener continuidad. El diodo en paralelo con la bobina protege al transistor.</li>
+<li><b>Temporizador 555</b>: periodo ≈ 0,693 × (R2 + 2·R3) × C4. El pin 4 (RESET) debe estar alto y el 5 (CTRL) a ≈ 2/3 de VCC.</li>
+<li><b>Entradas con pulsador</b>: la resistencia pull‑up mantiene la entrada alta; al pulsar, baja a 0 V.</li>
+<li><b>Cortos a masa</b>: mide la resistencia de cada línea a GND y compárala con la de una placa sana (Esquema/BOM).</li>
+<li><b>Reguladores</b>: tensión en la entrada pero no en la salida, y sin corto en la salida → regulador averiado.</li>
+<li><b>Señales</b>: sigue la señal etapa a etapa hasta donde desaparece.</li></ul>
+<h3>Barra de calor</h3><p>Al usar soldador, bomba, malla o aire caliente mantén pulsado el botón del ratón sobre la pieza. Suelta en la <b>zona verde</b>. Poco calor → soldadura fría o pines sin fundir. Demasiado → unión opaca, pads levantados o daño térmico. El flux amplía la zona verde.</p>
+<h3>En el móvil o la tableta</h3><ul><li><b>Pellizca</b> la placa para acercarla o alejarla y <b>arrástrala con un dedo</b> para moverla (o usa ＋ － ⤢). Gira el móvil para verla más grande.</li><li>Al tocar, se elige el <b>pin más cercano</b> al dedo y se marca con un círculo azul.</li><li><b>Multímetro</b>: elige arriba qué punta colocas (🔴 o ⚫); «⚫→GND» pone la negra en TP4. La lectura y la fuente están siempre a la vista en la barra superior.</li><li><b>Soldador, bomba, malla y aire</b>: mantén el dedo sobre la pieza y levántalo en la zona verde.</li><li><b>Microscopio</b>: mantén el dedo y deslízalo; la lupa aparece encima del dedo. Al soltar, describe la pieza.</li><li>Las pestañas de abajo abren la fuente, la estación de soldadura, la seguridad y las notas.</li></ul>
+<p class="small">Las pistas discontinuas y más oscuras van por la cara inferior de la placa y cambian de cara a través de vías (anillos dorados).</p>`);}
+
+function finishVerify(){const v=verify();if(!v)return;updatePanels();
+ if(!v.ok){modal(`<h2>❌ La placa aún no está lista</h2><ul>${v.iss.map(x=>`<li>${x}</li>`).join('')}</ul><p class="small">−25 puntos por verificación fallida. Sigue diagnosticando.</p><p style="text-align:right"><button id="accept">✔ Dar por válido</button></p>`);
+  $('#accept').onclick=()=>{const prev=progress[S.level];if(prev===undefined||S.score>prev){progress[S.level]=S.score;saveProgress();}S.done=true;closeModal();toast(`✔ Nivel ${S.level+1} dado por válido con ${S.score} puntos.`,'ok');log('Nivel dado por válido manualmente');};
+  return;}
+ const st=stars(S.score);const prev=progress[S.level];if(prev===undefined||S.score>prev){progress[S.level]=S.score;saveProgress();}
+ const nextNew=S.level<LEVELS.length-1&&firstOfBoard(S.level+1);
+ modal(`<h2>✅ ¡Reparación completada!</h2><p style="font-size:28px" class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p><p>Puntuación: <b>${S.score}</b> / 1000</p>
+ ${v.res.length?`<p class="small">⚠ Quedaron restos de flux en ${v.res.join(', ')}: límpialos siempre con alcohol isopropílico al terminar.</p>`:'<p class="small">Placa limpia. ¡Buen trabajo!</p>'}
+ ${S.pen.length?`<h3>Penalizaciones</h3><table>${S.pen.map(p=>`<tr><td>−${p[0]}</td><td>${p[1]}</td></tr>`).join('')}</table>`:''}
+ ${nextNew?`<p>🆕 El siguiente nivel usa una placa distinta: <b>${BOARDS[LEVELS[S.level+1].board].name}</b>.</p>`:''}
+ <p style="text-align:right">${S.level<LEVELS.length-1?'<button class="primary" id="next">Siguiente nivel ▶</button>':'<b>🏆 ¡Has completado todos los niveles!</b>'} <button id="again">Repetir</button></p>`);
+ const n=$('#next');if(n)n.onclick=()=>startLevel(S.level+1);$('#again').onclick=()=>startLevel(S.level);
+}
+function saveProgress(){try{localStorage.setItem('pcbsim-progress',JSON.stringify(progress));}catch(e){}}
+function loadProgress(){try{progress=JSON.parse(localStorage.getItem('pcbsim-progress')||'{}')||{};}catch(e){progress={};}}
+
+function startLevel(i){
+ const keep=S?{iron:S.iron,air:S.air,lensAlways:S.lensAlways,zoom:S.zoom}:null;
+ useBoard(LEVELS[i].board||'A');
+ S=newState(i);if(keep)Object.assign(S,keep);LEVELS[i].setup(S);S.logs=[];
+ if(IS_BROWSER){
+  $('#levelName').innerHTML=`Nivel ${i+1} · ${LEVELS[i].title} <span class="btag" style="background:${BOARD.swatch}">${BOARD.short}</span>`;$('#log').innerHTML='';
+  $('#psuSetV').value=BOARD.vin;$('#psuSetI').value=0.5;
+  $('#psuSetVo').textContent=BOARD.vin.toFixed(1)+' V';$('#psuSetIo').textContent='0.50 A';$('#info').innerHTML='Haz clic en un componente con ✋ Inspección.';
+  setVB({x:0,y:0,w:1e9});nextProbe='red';
+  setTool('hand');log(`Nivel ${i+1} iniciado (${BOARD.short})`);render();updatePanels();showBrief();
+ }
+}
+function setTool(t){S.tool=t;S.jumperStart=null;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.t===t));const cur=$('#cur');cur.textContent=TOOLIC[t]||'';render();}
+function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+const HEAT_TOOLS=['iron','air','pump','wick'];
+/* Acción de la herramienta activa sobre un componente/pin */
+function doAction(id,n,button,touchMode){
+ if(Date.now()<S.wetUntil&&HEAT_TOOLS.includes(S.tool)){toast('La placa aún está húmeda de alcohol: espera unos segundos a que se evapore.','warn');return;}
+ switch(S.tool){
+  case 'hand':S.sel=id;showInfo(id);
+   if(COMP[id].kind==='btn'&&pressButton(id)){toast(`👆 Pulsas ${id} durante un momento.`);tick();}
+   else toast(describe(id,false));
+   render();break;
+  case 'scope':S.sel=id;showInfo(id);toast('🔬 '+describe(id,true));render();break;
+  case 'meter':if(!n){toast(touchMode?'Toca justo encima de un pad o pin (o acerca la placa con ＋ / pellizcando).':'Apoya la punta sobre un pad o un pin (los círculos al pasar el ratón).');return;}
+   {const which=touchMode?nextProbe:(button===2?'black':'red');S.probes[which]={id,n};if(touchMode&&which==='black')nextProbe='red';}
+   updatePanels();render();break;
+  case 'iron':case 'air':case 'pump':case 'wick':beginHeat(id);break;
+  case 'flux':useFlux(id);break;
+  case 'solder':useSolder(id);break;
+  case 'tweezers':useTweezers(id);break;
+  case 'cutter':useCutter(id);break;
+  case 'ipa':useIPA(id);break;
+  case 'scraper':useScraper(id);break;
+  case 'jumper':useJumper(id,n);break;
+  case 'uv':useUV(id);break;
+  case 'screw':toast('Con el destornillador solo puedes quitar tornillos de la carcasa.');break;
+ }
+}
+/* Ratón: se usa exactamente lo que hay bajo el puntero */
+function onDown(e){
+ if(e.button===1)return;
+ const scr=e.target.closest('[data-screw]');if(scr){useScrew(+scr.dataset.screw);return;}
+ const el=e.target.closest('[data-comp]');
+ if(!S.caseOpen){if(el||e.target.closest('#caseLayer'))toast('La placa está dentro de la carcasa: usa el destornillador 🪛 en los 4 tornillos.');return;}
+ if(!el)return;
+ doAction(el.dataset.comp,el.dataset.pin||null,e.button,false);
+}
+/* Dedo: se elige el pin (o la pieza) más cercano con tolerancia */
+const SCREWS=[[40,80],[960,80],[40,600],[960,600]];
+function pickAt(p){
+ const sc=svgScale();
+ if(!S.caseOpen){const i=SCREWS.findIndex(([x,y],k)=>S.screws[k]&&Math.hypot(p.x-x,p.y-y)<Math.max(18,34/sc));return i>=0?{screw:i}:{caseHit:true};}
+ const tol=Math.max(4,24/sc);let best=null,bd=1e9;
+ for(const comp of COMPS)for(const q of comp.pins){const r=q.r||Math.max(q.w,q.h)/2;const d=Math.max(0,Math.hypot(p.x-q.x,p.y-q.y)-r);if(d<tol&&d<bd){bd=d;best={id:comp.id,n:q.n,x:q.x,y:q.y};}}
+ if(best&&(bd<=2/sc||S.tool==='meter'||S.tool==='jumper'))return best;
+ const m=4/sc;let bc=null,ba=1e12;
+ for(const comp of COMPS){const [x,y,w,h]=comp.box;if(p.x>=x-m&&p.x<=x+w+m&&p.y>=y-m&&p.y<=y+h+m&&w*h<ba){ba=w*h;bc={id:comp.id,n:null,x:x+w/2,y:y+h/2};}}
+ return bc||best;
+}
+let tipTimer=null;
+function showTip(txt,cx,cy){const tip=$('#tip'),bench=$('#bench').getBoundingClientRect();tip.textContent=txt;tip.style.display='block';tip.style.left=Math.max(4,Math.min(bench.width-140,cx-bench.left-40))+'px';tip.style.top=Math.max(4,cy-bench.top-58)+'px';clearTimeout(tipTimer);tipTimer=setTimeout(()=>tip.style.display='none',1300);}
+function touchAction(p,cx,cy){
+ const t=pickAt(p);
+ if(!t)return;
+ if(t.screw!==undefined){useScrew(t.screw);return;}
+ if(t.caseHit){toast('La placa está dentro de la carcasa: usa el destornillador 🪛 en los 4 tornillos.');return;}
+ S.flash={x:t.n?t.x:p.x,y:t.n?t.y:p.y,t:Date.now()};
+ showTip(`${t.id} · ${KINDNAME[COMP[t.id].kind]}${t.n?' · pin '+t.n:''}`,cx,cy);
+ doAction(t.id,t.n,0,true);render();
+}
+/* Zoom y desplazamiento de la placa */
+let VB={x:0,y:0,w:1000,h:640};
+function benchAspect(){const r=svg.getBoundingClientRect();return r.width>10&&r.height>10?r.height/r.width:0.64;}
+function wFit(){return Math.max(1000,640/benchAspect());}
+function setVB(v){const a=benchAspect();const w=Math.max(130,Math.min(wFit(),v.w)),h=w*a;
+ const cl=(val,size,full)=>size>=full?(full-size)/2:Math.max(-size*0.1,Math.min(full-size*0.9,val));
+ const x=cl(v.x,w,1000),y=cl(v.y,h,640);VB={x,y,w,h};svg.setAttribute('viewBox',`${x} ${y} ${w} ${h}`);updateLens();}
+function vbGeom(v){const r=svg.getBoundingClientRect();const h=v.h||v.w*benchAspect();const sc=Math.min(r.width/v.w,r.height/h);return {r,sc,ox:(r.width-v.w*sc)/2,oy:(r.height-h*sc)/2};}
+function c2s(cx,cy,v){const g=vbGeom(v);return {x:v.x+(cx-g.r.left-g.ox)/g.sc,y:v.y+(cy-g.r.top-g.oy)/g.sc};}
+function placeVB(P,cx,cy,w){const g=vbGeom({w});setVB({x:P.x-(cx-g.r.left-g.ox)/g.sc,y:P.y-(cy-g.r.top-g.oy)/g.sc,w});}
+function zoomAround(cx,cy,f){const P=c2s(cx,cy,VB);placeVB(P,cx,cy,Math.max(130,Math.min(wFit(),VB.w*f)));render();}
+function fitBoard(){setVB({x:0,y:0,w:wFit()});render();}
+const ptrs=new Map();let gest=null;
+function onPointerDown(e){
+ if(e.pointerType==='mouse'){onDown(e);return;}
+ e.preventDefault();try{svg.setPointerCapture(e.pointerId);}catch(_){}
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){
+  if(S.heat){S.heat=null;$('#heatBar').hidden=true;toast('Operación cancelada: has puesto dos dedos.');}
+  const [a,b]=[...ptrs.values()];const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+  gest={type:'pinch',d0:Math.hypot(a.x-b.x,a.y-b.y)||1,w0:VB.w,P:c2s(mid.x,mid.y,VB)};mouse.in=false;render();return;}
+ if(ptrs.size>2)return;
+ const p=svgPt(e);
+ gest={type:'tap',sx:e.clientX,sy:e.clientY,moved:false,vb:{...VB},pt:p};
+ if(S.tool==='scope'&&S.caseOpen){gest.type='lens';mouse={x:p.x,y:p.y,in:true,touch:true};render();updateLens();return;}
+ if(HEAT_TOOLS.includes(S.tool)&&S.caseOpen){gest.type='heat';touchAction(p,e.clientX,e.clientY);}
+}
+function onPointerMove(e){
+ if(e.pointerType==='mouse'){mouseMove(e);return;}
+ if(!ptrs.has(e.pointerId))return;
+ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(!gest)return;
+ if(gest.type==='pinch'&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y)||1;placeVB(gest.P,(a.x+b.x)/2,(a.y+b.y)/2,Math.max(130,Math.min(wFit(),gest.w0*gest.d0/d)));render();return;}
+ if(gest.type==='lens'){const p=svgPt(e);mouse={x:p.x,y:p.y,in:true,touch:true};updateLens();return;}
+ if(gest.type==='tap'){const dx=e.clientX-gest.sx,dy=e.clientY-gest.sy;if(!gest.moved&&Math.hypot(dx,dy)>10)gest.moved=true;
+  if(gest.moved){const g=vbGeom(gest.vb);setVB({x:gest.vb.x-dx/g.sc,y:gest.vb.y-dy/g.sc,w:gest.vb.w});render();}}
+}
+function onPointerUp(e){
+ if(e.pointerType==='mouse'){if(S.heat)endHeat();return;}
+ ptrs.delete(e.pointerId);
+ if(!gest)return;
+ if(gest.type==='pinch'){if(ptrs.size===0)gest=null;return;}
+ const g=gest;gest=null;
+ if(g.type==='heat'){if(S.heat)endHeat();return;}
+ if(g.type==='lens'){const p={x:mouse.x,y:mouse.y};mouse.in=false;render();if(e.type!=='pointercancel')touchAction(p,e.clientX,e.clientY);return;}
+ if(g.type==='tap'&&!g.moved&&e.type!=='pointercancel')touchAction(g.pt,g.sx,g.sy);
+}
+function mouseMove(e){const p=svgPt(e);mouse={x:p.x,y:p.y,in:true,touch:false};updateLens();
+  const cur=$('#cur');cur.style.display=S.tool!=='hand'?'block':'none';cur.style.left=(e.clientX+14)+'px';cur.style.top=(e.clientY+10)+'px';
+  const el=e.target.closest('[data-comp]');const tip=$('#tip');
+  if(el&&S.caseOpen){const id=el.dataset.comp;const bench=$('#bench').getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-bench.left+16)+'px';tip.style.top=(e.clientY-bench.top-28)+'px';tip.textContent=`${id} · ${KINDNAME[COMP[id].kind]}${el.dataset.pin?' · pin '+el.dataset.pin:''}`;}else tip.style.display='none';
+  if(lensActive()){lensGroup.setAttribute('display','inline');lensRing.setAttribute('display','inline');}}
+/* Diseño de escritorio / móvil */
+const MQ=IS_BROWSER?matchMedia('(max-width: 900px), (pointer: coarse) and (max-width: 1300px)'):null;
+const TABS=[['meter','📟','Medir'],['psu','🔌','Fuente'],['heat','🔥','Calor'],['safe','🦺','Seguridad'],['info','🔎','Pieza'],['log','📓','Notas']];
+let sheetTab=null,mobileHinted=false;
+function setSheet(t){sheetTab=t;document.querySelectorAll('#sheetTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));document.querySelectorAll('#panels .card').forEach(c=>c.classList.toggle('show',c.dataset.tab===t));}
+function applyLayout(){
+ const mob=MQ.matches,land=mob&&innerWidth>innerHeight;
+ document.body.classList.toggle('mobile',mob);document.body.classList.toggle('land',land);
+ if(land&&!sheetTab)setSheet('meter');
+ if(mob&&!mobileHinted&&S){mobileHinted=true;setTimeout(()=>toast(land?'📱 Pellizca la placa para hacer zoom y arrástrala con un dedo para moverla.':'📱 Consejo: gira el móvil para ver la placa más grande. Pellizca para hacer zoom y arrastra con un dedo para moverla.'),1500);}
+ if(S){setVB(VB.w>=999?{x:0,y:0,w:1e9}:VB);render();}
+}
+function tick(){
+ S.time=Date.now();COMPS.forEach(c=>S.tickRand[c.id]=Math.random());S.reset=Math.random()<0.35;
+ if(S.power.on){let r=evaluate();if(applyEvents(r))r=evaluate();S.last=r;buildUF();S.rootV={};fillRootV(r);
+  if(BOARD.onTick)BOARD.onTick(r);
+  if(r.relay!==undefined){if(!!r.relay!==S.lastRelay&&IS_BROWSER)click();S.lastRelay=!!r.relay;}
+  if(IS_BROWSER){render();updatePanels();}}
+ else if(S.dirty){S.dirty=false;S.last=zeroResult();S.rootV={};S.lastRelay=false;if(IS_BROWSER)render();}
+}
+function initUI(){
+ svg=$('#board');boardLayer=$('#boardLayer');microLayer=$('#microLayer');caseLayer=$('#caseLayer');lensGroup=$('#lensGroup');lensRing=$('#lensRing');lensCircle=$('#lensCircle');lensInner=$('#lensInner');
+ let k=1;$('#tools').innerHTML=TOOLS.map(t=>t.sep?`<div class="sep">${t.sep}</div>`:`<button class="tool" data-t="${t.id}" title="${t.tip}"><span class="ic">${t.ic}</span>${t.name}${k<=9?`<kbd>${k++}</kbd>`:''}</button>`).join('');
+ document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+ svg.addEventListener('pointerdown',onPointerDown);svg.addEventListener('pointermove',onPointerMove);
+ svg.addEventListener('pointerup',onPointerUp);svg.addEventListener('pointercancel',onPointerUp);
+ svg.addEventListener('contextmenu',e=>e.preventDefault());
+ window.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&S.heat)endHeat();});
+ svg.addEventListener('mouseleave',()=>{if(gest)return;mouse.in=false;$('#cur').style.display='none';$('#tip').style.display='none';lensGroup.setAttribute('display','none');lensRing.setAttribute('display','none');});
+ svg.addEventListener('wheel',e=>{e.preventDefault();if(lensActive()){S.zoom=Math.max(2,Math.min(8,S.zoom+(e.deltaY<0?0.5:-0.5)));updateLens();}else zoomAround(e.clientX,e.clientY,e.deltaY<0?0.85:1/0.85);},{passive:false});
+ document.querySelectorAll('#zoomBar button').forEach(b=>b.onclick=()=>{const r=svg.getBoundingClientRect();if(b.dataset.z==='fit')fitBoard();else zoomAround(r.left+r.width/2,r.top+r.height/2,b.dataset.z==='in'?0.66:1.5);});
+ $('#sheetTabs').innerHTML=TABS.map(([k,ic,nm])=>`<button data-tab="${k}">${ic} ${nm}</button>`).join('');
+ document.querySelectorAll('#sheetTabs button').forEach(b=>b.onclick=()=>{setSheet(sheetTab===b.dataset.tab&&!document.body.classList.contains('land')?null:b.dataset.tab);setTimeout(()=>{setVB(VB.w>=999?{x:0,y:0,w:1e9}:VB);render();},30);});
+ $('#hudRed').onclick=()=>{nextProbe='red';updatePanels();};$('#hudBlack').onclick=()=>{nextProbe='black';updatePanels();};
+ $('#hudGnd').onclick=()=>$('#blackGnd').click();$('#hudPwr').onclick=()=>$('#psuBtn').click();
+ MQ.addEventListener('change',applyLayout);window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(applyLayout,120);});
+ document.querySelectorAll('#mmModes button').forEach(b=>b.onclick=()=>{S.mm=b.dataset.m;updatePanels();});
+ $('#blackGnd').onclick=()=>{S.probes.black={id:'TP4',n:'1'};updatePanels();render();};
+ $('#clearProbes').onclick=()=>{S.probes={red:null,black:null};updatePanels();render();};
+ $('#psuSetV').oninput=e=>{S.power.v=+e.target.value;$('#psuSetVo').textContent=S.power.v.toFixed(1)+' V';touch();};
+ $('#psuSetI').oninput=e=>{S.power.ilim=+e.target.value;$('#psuSetIo').textContent=S.power.ilim.toFixed(2)+' A';touch();};
+ $('#psuBtn').onclick=()=>{
+  if(!S.power.on){
+   if(Date.now()<S.wetUntil){toast('⚠ Has alimentado la placa todavía húmeda de alcohol. Espera siempre a que se seque.','warn');pen(20,'Alimentar con la placa húmeda');}
+   if(S.power.v>BOARD.vin*1.3)toast(`⚠ Estás alimentando a ${S.power.v} V una placa de ${BOARD.vin} V.`,'warn');
+   if(S.heat)return;}
+  S.power.on=!S.power.on;log(S.power.on?`Fuente ON (${S.power.v} V, límite ${S.power.ilim} A)`:'Fuente OFF');S.dirty=true;
+  if(!S.power.on){S.last=zeroResult();S.rootV={};}tick();render();updatePanels();};
+ $('#ironT').oninput=e=>{S.iron=+e.target.value;$('#ironTo').textContent=S.iron+' °C';};
+ $('#airT').oninput=e=>{S.air.t=+e.target.value;$('#airTo').textContent=S.air.t+' °C';};
+ $('#airF').oninput=e=>{S.air.f=+e.target.value;$('#airFo').textContent=S.air.f;};
+ $('#sEsd').onclick=()=>{S.safety.esd=!S.safety.esd;updatePanels();};
+ $('#sGog').onclick=()=>{S.safety.goggles=!S.safety.goggles;updatePanels();};
+ $('#sFume').onclick=()=>{S.safety.fume=!S.safety.fume;updatePanels();};
+ $('#lensAlways').onchange=e=>{S.lensAlways=e.target.checked;render();};
+ $('#mClose').onclick=closeModal;$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal();});
+ document.querySelectorAll('header [data-act]').forEach(b=>b.onclick=()=>({levels:showLevels,brief:showBrief,schematic:showSchematic,manual:showManual,hint:showHint,verify:finishVerify})[b.dataset.act]());
+ window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){closeModal();S.jumperStart=null;render();return;}
+  const n=+e.key;if(n>=1&&n<=9){const ts=TOOLS.filter(t=>t.id);if(ts[n-1])setTool(ts[n-1].id);}});
+ loadProgress();
+ applyLayout();
+ let start=0;for(let i=0;i<LEVELS.length;i++){if(progress[i]!==undefined)start=Math.min(i+1,LEVELS.length-1);}
+ startLevel(start);
+ applyLayout();
+ setInterval(tick,200);
+}
+
+/* =========================================================
+   DEFINICIÓN DE LAS PLACAS (esquema, medidas extra, colores)
+   ========================================================= */
+const SCH_A=`<path class="w" d="M70,60 H110 M170,60 H420 M500,60 H880"/>
  <rect class="b" x="20" y="40" width="50" height="40"/><text class="t" x="28" y="64">J1 12V</text>
  <rect class="b" x="110" y="50" width="60" height="20"/><text class="t" x="118" y="64">F1 1A</text><text class="n" x="185" y="52">VIN·TP1</text>
  <path class="w" d="M240,60 V100 M240,140 V170 M310,60 V100 M310,140 V170"/><rect class="b" x="215" y="100" width="50" height="40"/><text class="t" x="220" y="118">D1 TVS</text><text class="t" x="220" y="132">15V ▲K</text>
@@ -1229,140 +2008,59 @@ function showSchematic(){
  <path class="w" d="M170,325 H230 M290,325 H340"/><rect class="b" x="230" y="315" width="60" height="20"/><text class="t" x="236" y="329">R3 1kΩ</text><text class="n" x="185" y="318">OUT</text>
  <circle class="b" cx="365" cy="325" r="22"/><text class="t" x="350" y="330">Q1</text><text class="t" x="330" y="315">B</text><path class="w" d="M365,303 V280 M365,347 V365"/><text class="t" x="372" y="297">C</text><text class="t" x="372" y="362">E→GND</text>
  <rect class="b" x="340" y="250" width="50" height="30"/><text class="t" x="345" y="270">D3 verde</text><path class="w" d="M365,250 V235"/><rect class="b" x="340" y="205" width="50" height="30"/><text class="t" x="345" y="225">R2 220Ω</text><text class="n" x="400" y="215">← 5V</text>
- <text class="t" x="460" y="260">Funcionamiento: U1 baja 12 V → 5 V. L1 + U2 generan 3,3 V para U3.</text><text class="t" x="460" y="278">U3 saca por el pin 5 una onda de 1 Hz (0 ↔ 3,3 V).</text><text class="t" x="460" y="296">Esa señal, vía R3, satura Q1, que enciende D3.</text><text class="t" x="460" y="314">D2 (con R1) indica que hay 5 V.</text>
- </svg>
- <h3>Medidas de referencia en una placa sana</h3>
- <table><tr><th>Punto</th><th>Con alimentación (negra en GND)</th><th>Sin alimentación: resistencia a GND</th></tr>
- <tr><td>J1 +</td><td>12 V</td><td>—</td></tr><tr><td>TP1 VIN</td><td>12 V</td><td>≈ 15 kΩ</td></tr><tr><td>TP2 5V</td><td>5,00 V</td><td>≈ 4,7 kΩ</td></tr><tr><td>TP3 3V3</td><td>3,30 V</td><td>≈ 5,5 kΩ</td></tr>
- <tr><td>U3 pin 5 (OUT)</td><td>alterna 0 ↔ 3,3 V cada 0,5 s</td><td>O.L</td></tr><tr><td>Q1 base</td><td>alterna 0 ↔ 0,7 V</td><td>—</td></tr><tr><td>D2 ánodo</td><td>≈ 2 V</td><td>—</td></tr>
- <tr><td>Consumo total</td><td>≈ 25‑35 mA</td><td></td></tr></table>
- <h3>BOM</h3><table><tr><th>Ref.</th><th>Descripción</th><th>Huella</th></tr>${bom}</table>`);
-}
-function showManual(){modal(`<h2>📘 Manual del taller</h2>
-<h3>Herramientas</h3><table>
-<tr><td>✋ Inspección</td><td>Inspección visual a simple vista: zonas quemadas o descoloridas, condensadores hinchados, corrosión, piezas reventadas.</td></tr>
-<tr><td>🔬 Microscopio</td><td>Lupa sobre el cursor (rueda del ratón = zoom). Revela soldaduras frías (anillo agrietado y opaco), puentes de estaño, filamentos de fusibles, microfisuras en pistas y códigos SMD. Clic = descripción detallada.</td></tr>
-<tr><td>📟 Multímetro</td><td><b>V⎓</b> tensión (con alimentación). <b>Ω</b> resistencia, <b>🔊</b> continuidad (pita &lt; 30 Ω), <b>⯈|</b> diodo (unión de silicio ≈ 0,5‑0,7 V en directa, O.L en inversa), <b>⊣⊢</b> capacidad: todos estos <b>sin alimentación</b>. En placa las piezas en paralelo influyen en la medida.</td></tr>
-<tr><td>🔌 Fuente</td><td>Alimenta con la tensión nominal (12 V) y un <b>límite de corriente bajo</b>. Si entra en CC (limitación), hay un corto o consumo excesivo. Inyectar corriente en un corto calienta al culpable.</td></tr>
-<tr><td>🪛 Destornillador</td><td>Abre la carcasa (4 tornillos).</td></tr>
-<tr><td>🖊️ Soldador</td><td>Suelda y repasa (refluye) uniones. Mantén pulsado y suelta en la zona verde. 320‑360 °C es lo habitual con estaño con plomo; piezas con mucha masa térmica (planos de masa, TO‑220) necesitan más temperatura o más tiempo. Por encima de 420 °C se oxida la punta y se levantan pads.</td></tr>
-<tr><td>🧵 Hilo de estaño</td><td>Aporta estaño antes de soldar una pieza nueva. Una buena unión es lisa, brillante y cóncava.</td></tr>
-<tr><td>🍯 Flux</td><td>Limpia químicamente los óxidos y hace que el estaño fluya: amplía la zona verde y evita puentes. Deja residuos que hay que limpiar.</td></tr>
-<tr><td>💉 Bomba desoldadora</td><td>Para THT: calienta la unión y aspira el estaño, liberando los agujeros.</td></tr>
-<tr><td>🧶 Malla desoldadora</td><td>Trenza de cobre que absorbe estaño: limpia pads o retira puentes. Necesita flux.</td></tr>
-<tr><td>💨 Aire caliente</td><td>Para SMD: funde todos los pines a la vez. 330‑380 °C. <b>Caudal bajo</b> con piezas pequeñas: con caudal alto salen volando las vecinas. Demasiado calor derrite plásticos cercanos.</td></tr>
-<tr><td>🥢 Pinzas</td><td>Retiran una pieza cuando el estaño está fundido, y colocan recambios (abren el cajón de piezas). Revisa siempre la <b>orientación</b>.</td></tr>
-<tr><td>✂️ Alicate de corte</td><td>Recorta las patas sobrantes de las piezas THT tras soldar.</td></tr>
-<tr><td>🧴 Alcohol isopropílico + cepillo</td><td>Limpia flux y corrosión. Truco de diagnóstico: con la placa alimentada (corriente limitada), el alcohol se evapora al instante sobre el componente que se calienta. Deja secar antes de alimentar.</td></tr>
-<tr><td>🔪 Rasqueta</td><td>Raspa la máscara de soldadura para dejar cobre a la vista donde soldar un puente.</td></tr>
-<tr><td>〰️ Cable puente</td><td>Hilo fino que restaura una pista rota o un pad arrancado: clic en un punto y luego en otro de la <b>misma red</b>.</td></tr>
-<tr><td>🔦 Máscara UV</td><td>Fija y aísla el cable puente.</td></tr>
-<tr><td>🦺 Seguridad</td><td>Pulsera ESD (obligatoria con semiconductores: U2, U3, Q1), gafas y extractor de humos.</td></tr></table>
-<h3>Cómo leer las medidas</h3><ul>
-<li><b>Fusible bueno</b>: ~0 Ω / pita. Abierto: O.L.</li>
-<li><b>Resistencia</b>: compara con la BOM. En placa puede leer algo menos por caminos en paralelo, nunca más. Quemada: O.L o valores enormes.</li>
-<li><b>Electrolíticos</b>: mide capacidad; un valor muy bajo o un tope abombado = cambiar. Respeta la polaridad (franja = negativo) y una tensión nominal con margen.</li>
-<li><b>Diodos y transistores</b> (modo diodo): 0,5‑0,7 V en directa y O.L en inversa. 0,000 en ambos sentidos = corto. O.L en ambos sentidos = abierto. En un NPN, roja en la base y negra en E o C.</li>
-<li><b>Cortos a masa</b>: mide resistencia de cada línea (VIN, 5 V, 3,3 V) a GND y compárala con la de una placa sana (Esquema/BOM).</li>
-<li><b>Reguladores</b>: tensión en la entrada pero no en la salida, y sin corto en la salida → regulador averiado.</li>
-<li><b>Señales</b>: sigue la señal etapa a etapa hasta donde desaparece.</li></ul>
-<h3>Barra de calor</h3><p>Al usar soldador, bomba, malla o aire caliente mantén pulsado el botón del ratón sobre la pieza. Suelta en la <b>zona verde</b>. Poco calor → soldadura fría o pines sin fundir. Demasiado → unión opaca, pads levantados o daño térmico. El flux amplía la zona verde.</p>`);}
+ <text class="t" x="460" y="260">Funcionamiento: U1 baja 12 V → 5 V. L1 + U2 generan 3,3 V para U3.</text><text class="t" x="460" y="278">U3 saca por el pin 5 una onda de 1 Hz (0 ↔ 3,3 V).</text><text class="t" x="460" y="296">Esa señal, vía R3, satura Q1, que enciende D3.</text><text class="t" x="460" y="314">D2 (con R1) indica que hay 5 V.</text>`;
+const SCH_B=`<path class="w" d="M70,60 H110 M170,60 H210 M300,60 H420 M500,60 H560"/>
+ <rect class="b" x="20" y="40" width="50" height="40"/><text class="t" x="26" y="58">J1 12V</text><text class="t" x="26" y="73">± libre</text>
+ <rect class="b" x="110" y="50" width="60" height="20"/><text class="t" x="114" y="64">F1 500mA</text>
+ <rect class="b" x="210" y="30" width="90" height="70"/><text class="t" x="218" y="50">D1‑D4</text><text class="t" x="218" y="66">puente</text><text class="t" x="218" y="82">1N4007</text><path class="w" d="M255,100 V200"/>
+ <text class="n" x="306" y="52">VR·TP1 ≈10,6V</text>
+ <path class="w" d="M360,60 V100 M360,140 V200"/><rect class="b" x="335" y="100" width="50" height="40"/><text class="t" x="337" y="118">C1 1000µ</text><text class="t" x="343" y="132">25V +</text>
+ <rect class="b" x="420" y="40" width="80" height="40"/><text class="t" x="428" y="58">U1 7809</text><text class="t" x="425" y="74">IN GND OUT</text><path class="w" d="M460,80 V200"/>
+ <path class="w" d="M560,60 H880"/><text class="n" x="560" y="52">9V·TP2</text>
+ <path class="w" d="M590,60 V100 M590,140 V200"/><rect class="b" x="565" y="100" width="50" height="40"/><text class="t" x="568" y="118">C2 100µ</text><text class="t" x="568" y="132">C3 100n</text>
+ <path class="w" d="M660,60 V85 M660,115 V135 M660,165 V200"/><rect class="b" x="635" y="85" width="50" height="30"/><text class="t" x="640" y="104">R1 1kΩ</text><rect class="b" x="635" y="135" width="50" height="30"/><text class="t" x="640" y="154">D5 rojo</text>
+ <path class="w" d="M760,60 V80 M745,80 H775 M745,80 V110 M775,80 V110 M745,110 H775 M760,110 V130"/><rect class="b" x="735" y="80" width="50" height="30"/><text class="t" x="738" y="99">K1 bob.</text><text class="t" x="790" y="99">D6 ∥</text><text class="n" x="770" y="128">KC→Q1 C</text>
+ <path class="w" d="M850,60 V80"/><text class="t" x="812" y="94">COM</text><path class="w" d="M850,80 L862,100 M862,100 V120"/><text class="t" x="866" y="110">NO</text><text class="n" x="824" y="140">LOAD·J2</text><text class="t" x="790" y="160">R6 1kΩ + D7 verde</text>
+ <path class="w" d="M20,200 H880" stroke-dasharray="5 4"/><text class="n" x="20" y="195">GND (plano de masa) · TP4</text>
+ <rect class="b" x="40" y="240" width="140" height="110"/><text class="t" x="50" y="258">U2 NE555</text><text class="t" x="50" y="276">8 VCC · 4 RST ←R4</text><text class="t" x="50" y="292">7 DIS · 2/6 TH</text><text class="t" x="50" y="308">5 CTRL → C5</text><text class="t" x="50" y="324">1 GND</text><text class="t" x="50" y="340">3 OUT →</text>
+ <rect class="b" x="210" y="240" width="160" height="60"/><text class="t" x="216" y="258">R2 1kΩ  (9V→DIS)</text><text class="t" x="216" y="274">R3 10kΩ (DIS→TH)</text><text class="t" x="216" y="290">C4 47µ  (TH→GND)</text>
+ <path class="w" d="M180,335 H230 M290,335 H340"/><rect class="b" x="230" y="325" width="60" height="20"/><text class="t" x="236" y="339">R5 1kΩ</text><text class="n" x="186" y="328">OUT·TP3</text>
+ <circle class="b" cx="365" cy="335" r="22"/><text class="t" x="350" y="340">Q1</text><text class="t" x="330" y="325">B</text><path class="w" d="M365,313 V300 M365,357 V370"/><text class="t" x="372" y="307">C→KC</text><text class="t" x="372" y="372">E→GND</text>
+ <text class="t" x="420" y="250">Funcionamiento: el puente rectifica la entrada (vale cualquier polaridad)</text><text class="t" x="420" y="268">y U1 da 9 V. El 555 oscila con periodo ≈ 0,693·(R2+2·R3)·C4 ≈ 0,7 s.</text><text class="t" x="420" y="286">Su salida, vía R5, satura Q1, que activa la bobina de K1.</text><text class="t" x="420" y="304">K1 conecta 9 V a LOAD: J2 y el LED de carga D7.</text><text class="t" x="420" y="322">D6 absorbe el pico de la bobina cuando Q1 se corta.</text><text class="t" x="420" y="340">D5 (con R1) indica que hay 9 V.</text>`;
+const SCH_C=`<path class="w" d="M70,60 H110 M170,60 H220 M260,60 H560 M600,60 H660"/>
+ <rect class="b" x="20" y="40" width="50" height="40"/><text class="t" x="24" y="58">J1 USB</text><text class="t" x="30" y="73">5V</text><text class="n" x="74" y="52">VBUS·TP1</text>
+ <rect class="b" x="110" y="50" width="60" height="20"/><text class="t" x="116" y="64">F1 1A</text><path class="w" d="M195,60 V100 M195,120 V200"/><rect class="b" x="175" y="100" width="40" height="20"/><text class="t" x="178" y="114">C5 1µ</text>
+ <rect class="b" x="220" y="48" width="40" height="24"/><text class="t" x="224" y="64">D1 ▶</text><text class="t" x="214" y="90">SS34</text>
+ <text class="n" x="268" y="52">5V·TP2 (≈4,6V)</text>
+ <path class="w" d="M300,60 V100 M300,140 V200"/><rect class="b" x="275" y="100" width="50" height="40"/><text class="t" x="279" y="118">D2 TVS</text><text class="t" x="279" y="132">5V ▲K</text>
+ <path class="w" d="M370,60 V100 M370,140 V200"/><rect class="b" x="345" y="100" width="50" height="40"/><text class="t" x="347" y="118">C1 470µ</text><text class="t" x="351" y="132">10V +</text>
+ <rect class="b" x="560" y="48" width="40" height="24"/><text class="t" x="563" y="64">L1</text><text class="t" x="556" y="90">10µH</text>
+ <rect class="b" x="660" y="40" width="80" height="40"/><text class="t" x="664" y="58">U1 1117</text><text class="t" x="670" y="73">‑3.3</text><path class="w" d="M700,80 V200 M740,60 H880"/><text class="n" x="748" y="52">3V3·TP3</text>
+ <path class="w" d="M770,60 V100 M770,130 V200"/><rect class="b" x="745" y="100" width="50" height="30"/><text class="t" x="748" y="114">C3 10µ</text><text class="t" x="748" y="126">C4 100n</text>
+ <path class="w" d="M850,60 V85 M850,110 V130 M850,155 V200"/><rect class="b" x="822" y="85" width="56" height="25"/><text class="t" x="826" y="102">R6 220Ω</text><rect class="b" x="822" y="130" width="56" height="25"/><text class="t" x="826" y="147">D7 rojo</text>
+ <path class="w" d="M20,200 H880" stroke-dasharray="5 4"/><text class="n" x="20" y="195">GND (plano de masa) · TP4</text>
+ <rect class="b" x="40" y="240" width="140" height="110"/><text class="t" x="50" y="258">U2 SEQ‑4</text><text class="t" x="50" y="276">8 VCC ← 3V3</text><text class="t" x="50" y="292">1 BTN ← R1/SW1</text><text class="t" x="50" y="308">2,3,5,6 → LED1‑4</text><text class="t" x="50" y="324">4 GND · 7 NC</text>
+ <path class="w" d="M215,250 V270 M215,290 V310"/><rect class="b" x="195" y="270" width="40" height="20"/><text class="t" x="198" y="284">R1</text><text class="t" x="240" y="260">3V3</text><text class="t" x="240" y="300">BTN</text><rect class="b" x="195" y="320" width="40" height="20"/><text class="t" x="198" y="334">SW1</text><path class="w" d="M215,340 V360"/><text class="t" x="222" y="372">GND</text>
+ <text class="t" x="290" y="256">Cada canal:  5V → R (220Ω) → LED → pin del micro</text><text class="t" x="290" y="272">R2+D3 rojo · R3+D4 verde · R4+D5 rojo · R5+D6 verde</text>
+ <text class="t" x="290" y="300">Funcionamiento: D1 protege contra la polaridad invertida y D2</text><text class="t" x="290" y="316">contra la sobretensión. U1 da 3,3 V al micro. El micro pone a 0 V</text><text class="t" x="290" y="332">un pin cada 0,25 s y se enciende ese LED (secuencia 1→2→3→4).</text><text class="t" x="290" y="348">Mientras BTN está a 0 V (SW1 pulsado), la secuencia se pausa.</text>`;
 
-function finishVerify(){const v=verify();if(!v)return;updatePanels();
- if(!v.ok){modal(`<h2>❌ La placa aún no está lista</h2><ul>${v.iss.map(x=>`<li>${x}</li>`).join('')}</ul><p class="small">−25 puntos por verificación fallida. Sigue diagnosticando.</p>`);return;}
- const st=stars(S.score);const prev=progress[S.level];if(prev===undefined||S.score>prev){progress[S.level]=S.score;saveProgress();}
- modal(`<h2>✅ ¡Reparación completada!</h2><p style="font-size:28px" class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p><p>Puntuación: <b>${S.score}</b> / 1000</p>
- ${v.res.length?`<p class="small">⚠ Quedaron restos de flux en ${v.res.join(', ')}: límpialos siempre con alcohol isopropílico al terminar.</p>`:'<p class="small">Placa limpia. ¡Buen trabajo!</p>'}
- ${S.pen.length?`<h3>Penalizaciones</h3><table>${S.pen.map(p=>`<tr><td>−${p[0]}</td><td>${p[1]}</td></tr>`).join('')}</table>`:''}
- <p style="text-align:right">${S.level<LEVELS.length-1?'<button class="primary" id="next">Siguiente nivel ▶</button>':'<b>🏆 ¡Has completado todos los niveles!</b>'} <button id="again">Repetir</button></p>`);
- const n=$('#next');if(n)n.onclick=()=>startLevel(S.level+1);$('#again').onclick=()=>startLevel(S.level);
-}
-function saveProgress(){try{localStorage.setItem('pcbsim-progress',JSON.stringify(progress));}catch(e){}}
-function loadProgress(){try{progress=JSON.parse(localStorage.getItem('pcbsim-progress')||'{}')||{};}catch(e){progress={};}}
+const BOARDS={
+ A:{id:'A',short:'SIM‑CTRL',label:'SIM‑CTRL v1.3',name:'Placa 1 · SIM‑CTRL',desc:'Control con microcontrolador: 12 V → 5 V → 3,3 V y un LED que parpadea.',vin:12,swatch:'#1f5e3a',edge:'#0e3a22',trace:'#3d9a5d',traceB:'#2a6e43',plane:'#2c7a4b',hole:'#0d1a12',
+  comps:COMPS_A,traces:TRACES_A,nets:['VJ','VIN','V5','V5L','V3','GND','PL','OUT#b','OUT','QB','QC','SA'],ripple:['V5','V5L','V3','PL','SA','QC'],
+  compute:computeA,checks:checksA,schematic:SCH_A,
+  extras:[['J1 +','12 V','—'],['U3 pin 5 (OUT)','alterna 0 ↔ 3,3 V cada 0,5 s','O.L'],['Q1 base','alterna 0 ↔ 0,7 V','—'],['D2 ánodo','≈ 2 V','—']]},
+ B:{id:'B',short:'TMR‑12',label:'TMR‑12 v2.1',name:'Placa 2 · TMR‑12',desc:'Temporizador con relé: puente rectificador, regulador de 9 V, NE555, transistor y relé.',vin:12,swatch:'#1f4a80',edge:'#0e2648',trace:'#4a82c4',traceB:'#2c5c96',plane:'#2a5b98',hole:'#0c1a2c',
+  comps:COMPS_B,traces:TRACES_B,nets:['VJ','VJN','VAC','VR','GND','V9','PL','TH','DIS','CTL','RST','OUT','QB','KC','LOAD','LD'],ripple:['V9','PL','TH','CTL','RST','LOAD','LD'],
+  compute:computeB,checks:checksB,onTick:onTickB,schematic:SCH_B,
+  extras:[['J1 +','≈ 11,3 V (una caída de diodo sobre GND)','—'],['U2 pin 5 (CTRL)','≈ 6 V','—'],['U2 pin 4 (RESET)','9 V','—'],['Q1 colector','alterna ≈ 9 V ↔ 0,1 V','—'],['K1 bobina (pines 1‑2)','—','≈ 400 Ω'],['K1 COM‑NO en reposo','—','O.L (sin continuidad)']]},
+ C:{id:'C',short:'SEQ‑USB',label:'SEQ‑USB v1.0',name:'Placa 3 · SEQ‑USB',desc:'Secuenciador USB de 5 V: protecciones de entrada, LDO de 3,3 V, micro con pulsador y cuatro LEDs.',vin:5,swatch:'#2a2d33',edge:'#08090b',trace:'#4a515c',traceB:'#3a4049',plane:'#363b43',hole:'#0a0b0d',
+  comps:COMPS_C,traces:TRACES_C,nets:['VBUS','VF','V5','V5F','V3','GND','BTN','PL','LK1','LK2','LK3','LK4','LA1','LA2','LA3','LA4'],ripple:['V5','V5F','V3','PL','BTN','LA1','LA2','LA3','LA4'],
+  compute:computeC,checks:checksC,schematic:SCH_C,
+  extras:[['D1 (TP1 − TP2)','≈ 0,4 V de caída','—'],['U2 pin 1 (BTN)','3,3 V (0 V con SW1 pulsado)','—'],['Cátodo de cada LED','3,3 V apagado · 0 V encendido','—']]},
+};
 
-function startLevel(i){
- const keep=S?{iron:S.iron,air:S.air,lensAlways:S.lensAlways,zoom:S.zoom}:null;
- S=newState(i);if(keep)Object.assign(S,keep);LEVELS[i].setup(S);S.logs=[];
- if(IS_BROWSER){
-  $('#levelName').textContent=`Nivel ${i+1} · ${LEVELS[i].title}`;$('#log').innerHTML='';$('#psuSetV').value=12;$('#psuSetI').value=0.5;
-  $('#psuSetVo').textContent='12.0 V';$('#psuSetIo').textContent='0.50 A';$('#info').innerHTML='Haz clic en un componente con ✋ Inspección.';
-  setTool('hand');log(`Nivel ${i+1} iniciado`);render();updatePanels();showBrief();
- }
-}
-function setTool(t){S.tool=t;S.jumperStart=null;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.t===t));const cur=$('#cur');cur.textContent=TOOLIC[t]||'';render();}
-function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
-function onDown(e){
- if(e.button===1)return;
- const scr=e.target.closest('[data-screw]');if(scr){useScrew(+scr.dataset.screw);return;}
- const el=e.target.closest('[data-comp]');
- if(!S.caseOpen){if(el||e.target.closest('#caseLayer'))toast('La placa está dentro de la carcasa: usa el destornillador 🪛 en los 4 tornillos.');return;}
- if(!el)return;
- const id=el.dataset.comp,n=el.dataset.pin||null;
- if(Date.now()<S.wetUntil&&['iron','air','pump','wick'].includes(S.tool)){toast('La placa aún está húmeda de alcohol: espera unos segundos a que se evapore.','warn');return;}
- switch(S.tool){
-  case 'hand':S.sel=id;showInfo(id);toast(describe(id,false));render();break;
-  case 'scope':S.sel=id;showInfo(id);toast('🔬 '+describe(id,true));render();break;
-  case 'meter':if(!n){toast('Apoya la punta sobre un pad o un pin (los círculos al pasar el ratón).');return;}
-   S.probes[e.button===2?'black':'red']={id,n};updatePanels();render();break;
-  case 'iron':case 'air':case 'pump':case 'wick':beginHeat(id);break;
-  case 'flux':useFlux(id);break;
-  case 'solder':useSolder(id);break;
-  case 'tweezers':useTweezers(id);break;
-  case 'cutter':useCutter(id);break;
-  case 'ipa':useIPA(id);break;
-  case 'scraper':useScraper(id);break;
-  case 'jumper':useJumper(id,n);break;
-  case 'uv':useUV(id);break;
-  case 'screw':toast('Con el destornillador solo puedes quitar tornillos de la carcasa.');break;
- }
-}
-function tick(){
- S.time=Date.now();COMPS.forEach(c=>S.tickRand[c.id]=Math.random());S.reset=Math.random()<0.35;
- if(S.power.on){let r=evaluate();if(applyEvents(r))r=evaluate();S.last=r;buildUF();S.rootV={};fillRootV(r);render();updatePanels();}
- else if(S.dirty){S.dirty=false;S.last=zeroResult();S.rootV={};}
-}
-function initUI(){
- svg=$('#board');boardLayer=$('#boardLayer');microLayer=$('#microLayer');caseLayer=$('#caseLayer');lensGroup=$('#lensGroup');lensRing=$('#lensRing');lensCircle=$('#lensCircle');lensInner=$('#lensInner');
- let k=1;$('#tools').innerHTML=TOOLS.map(t=>t.sep?`<div class="sep">${t.sep}</div>`:`<button class="tool" data-t="${t.id}" title="${t.tip}"><span class="ic">${t.ic}</span>${t.name}${k<=9?`<kbd>${k++}</kbd>`:''}</button>`).join('');
- document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
- svg.addEventListener('mousedown',onDown);svg.addEventListener('contextmenu',e=>e.preventDefault());
- window.addEventListener('mouseup',()=>{if(S.heat)endHeat();});
- svg.addEventListener('mousemove',e=>{const p=svgPt(e);mouse={x:p.x,y:p.y,in:true};updateLens();
-  const cur=$('#cur');cur.style.display=S.tool!=='hand'?'block':'none';cur.style.left=(e.clientX+14)+'px';cur.style.top=(e.clientY+10)+'px';
-  const el=e.target.closest('[data-comp]');const tip=$('#tip');
-  if(el&&S.caseOpen){const id=el.dataset.comp;const bench=$('#bench').getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-bench.left+16)+'px';tip.style.top=(e.clientY-bench.top-28)+'px';tip.textContent=`${id} · ${KINDNAME[COMP[id].kind]}${el.dataset.pin?' · pin '+el.dataset.pin:''}`;}else tip.style.display='none';
-  if(lensActive()){lensGroup.setAttribute('display','inline');lensRing.setAttribute('display','inline');}});
- svg.addEventListener('mouseleave',()=>{mouse.in=false;$('#cur').style.display='none';$('#tip').style.display='none';lensGroup.setAttribute('display','none');lensRing.setAttribute('display','none');});
- svg.addEventListener('wheel',e=>{if(!lensActive())return;e.preventDefault();S.zoom=Math.max(2,Math.min(8,S.zoom+(e.deltaY<0?0.5:-0.5)));updateLens();},{passive:false});
- document.querySelectorAll('#mmModes button').forEach(b=>b.onclick=()=>{S.mm=b.dataset.m;updatePanels();});
- $('#blackGnd').onclick=()=>{S.probes.black={id:'TP4',n:'1'};updatePanels();render();};
- $('#clearProbes').onclick=()=>{S.probes={red:null,black:null};updatePanels();render();};
- $('#psuSetV').oninput=e=>{S.power.v=+e.target.value;$('#psuSetVo').textContent=S.power.v.toFixed(1)+' V';touch();};
- $('#psuSetI').oninput=e=>{S.power.ilim=+e.target.value;$('#psuSetIo').textContent=S.power.ilim.toFixed(2)+' A';touch();};
- $('#psuBtn').onclick=()=>{
-  if(!S.power.on){if(!S.caseOpen){}
-   if(Date.now()<S.wetUntil){toast('⚠ Has alimentado la placa todavía húmeda de alcohol. Espera siempre a que se seque.','warn');pen(20,'Alimentar con la placa húmeda');}
-   if(S.heat)return;}
-  S.power.on=!S.power.on;log(S.power.on?`Fuente ON (${S.power.v} V, límite ${S.power.ilim} A)`:'Fuente OFF');S.dirty=true;
-  if(!S.power.on){S.last=zeroResult();S.rootV={};}tick();render();updatePanels();};
- $('#ironT').oninput=e=>{S.iron=+e.target.value;$('#ironTo').textContent=S.iron+' °C';};
- $('#airT').oninput=e=>{S.air.t=+e.target.value;$('#airTo').textContent=S.air.t+' °C';};
- $('#airF').oninput=e=>{S.air.f=+e.target.value;$('#airFo').textContent=S.air.f;};
- $('#sEsd').onclick=()=>{S.safety.esd=!S.safety.esd;updatePanels();};
- $('#sGog').onclick=()=>{S.safety.goggles=!S.safety.goggles;updatePanels();};
- $('#sFume').onclick=()=>{S.safety.fume=!S.safety.fume;updatePanels();};
- $('#lensAlways').onchange=e=>{S.lensAlways=e.target.checked;render();};
- $('#mClose').onclick=closeModal;$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal();});
- document.querySelectorAll('header [data-act]').forEach(b=>b.onclick=()=>({levels:showLevels,brief:showBrief,schematic:showSchematic,manual:showManual,hint:showHint,verify:finishVerify})[b.dataset.act]());
- window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){closeModal();S.jumperStart=null;render();return;}
-  const n=+e.key;if(n>=1&&n<=9){const ts=TOOLS.filter(t=>t.id);if(ts[n-1])setTool(ts[n-1].id);}});
- loadProgress();
- let start=0;for(let i=0;i<LEVELS.length;i++){if(progress[i]!==undefined)start=Math.min(i+1,LEVELS.length-1);}
- startLevel(start);
- setInterval(tick,200);
-}
 if(IS_BROWSER)window.addEventListener('DOMContentLoaded',initUI);
-else if(typeof module!=='undefined')module.exports={get S(){return S;},set S(v){S=v;},newState,LEVELS,COMPS,PARTS,evaluate,fillRootV,applyEvents,verify,meterRead,effR,buildUF,pinNode,resolveHeat,useTweezers,placePart,useSolder,useFlux,useIPA,useJumper,useScraper,useUV,useCutter,useScrew,beginHeat,ufFind,NETS,startLevel,traceOk};
+else if(typeof module!=='undefined')module.exports={get S(){return S;},set S(v){S=v;},get COMPS(){return COMPS;},get BOARD(){return BOARD;},BOARDS,useBoard,newState,LEVELS,PARTS,evaluate,fillRootV,applyEvents,verify,meterRead,effR,buildUF,pinNode,resolveHeat,useTweezers,placePart,useSolder,useFlux,useIPA,useJumper,useScraper,useUV,useCutter,useScrew,beginHeat,ufFind,startLevel,traceOk,healthyRef,tick,newCompState,junctions,onTickB,describe:null};
 </script>
 </body>
 </html>
