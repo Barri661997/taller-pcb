@@ -93,6 +93,13 @@ main{display:grid;grid-template-columns:150px 1fr 340px;height:calc(100vh - 52px
 .orient svg{width:200px;height:130px;background:#1f5e3a;border-radius:8px}
 .brief{background:var(--panel2);border-left:4px solid var(--acc);padding:10px 14px;border-radius:8px;font-style:italic}
 .goal{display:inline-block;background:#0c4a6e;border-radius:12px;padding:2px 9px;margin:2px;font-size:12px}
+.modesel{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+.modesel button{flex:1;min-width:160px;padding:10px;font-size:14px}
+.modesel button.on{background:#0c4a6e;border-color:var(--acc)}
+.dform{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dform select{flex:1;min-width:150px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+.dres td:first-child{width:28px;font-size:16px}
+.dbanner{background:#1e293b;border-left:4px solid #a78bfa;padding:10px 14px;border-radius:8px;margin:6px 0}
 .btag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:11px;margin-left:6px;vertical-align:middle;color:#fff}
 @media (max-width:900px){
  body{overflow:auto}
@@ -1295,6 +1302,31 @@ function useScrew(i){if(S.tool!=='screw'){toast('🪛 Usa el destornillador para
  S.screws[i]=0;if(S.screws.every(s=>!s)){S.caseOpen=true;toast('🪛 Carcasa abierta. Ya puedes trabajar en la placa.','ok');log('Carcasa abierta');}touch();}
 function pressButton(id){const c=S.c[id];if(!c.present||!c.soldered)return false;S.btnUntil=Date.now()+1500;log(`${id} pulsado`);return true;}
 
+/* ---- modo diagnóstico ---- */
+const DIAG_CATS=[['open','Abierta, rota o muerta (no conduce / no funciona)'],['short','En cortocircuito'],['wrong','Valor, modelo o firmware equivocado'],['reversed','Montada al revés'],['degraded','Condensador degradado o hinchado'],['cold','Soldadura fría'],['bridge','Puente de estaño entre pines'],['trace','Pista cortada o pad levantado'],['welded','Contactos pegados (relé o pulsador)'],['missing','Falta la pieza'],['corrosion','Corrosión']];
+const CATNAME={};DIAG_CATS.forEach(([k,n])=>CATNAME[k]=n);
+function expectedFaults(){const E=[];const add=(id,cat)=>{if(!E.some(e=>e.id===id&&e.cat===cat))E.push({id,cat});};
+ for(const comp of COMPS){if(comp.fixed)continue;const c=S.c[comp.id],id=comp.id;
+  if(!c.present){add(id,'missing');continue;}
+  if(['open','burnt','dead','esd','heat','melted','exploded'].includes(c.fault))add(id,'open');
+  if(c.fault==='short')add(id,(comp.kind==='btn'||comp.kind==='relay')?'welded':'short');
+  if(c.fault==='bulged')add(id,'degraded');
+  if(c.fault==='welded')add(id,'welded');
+  if(comp.polar&&c.orient!==0)add(id,'reversed');
+  if(!comp.spec.includes(c.part))add(id,'wrong');
+  if(c.joint==='cold')add(id,'cold');
+  if(c.lifted.length)add(id,'trace');}
+ for(const b of S.bridges)add(b.id,'bridge');
+ if(S.traceBreak)E.push({id:S.traceBreak.scrapeAt[0],alt:S.traceBreak.scrapeAt,cat:'trace'});
+ return E;}
+function diagMatch(x,e){const ids=x.alt||[x.id];if(!ids.includes(e.id))return false;const eq={short:['welded'],welded:['short']};return e.cat===x.cat||(eq[x.cat]||[]).includes(e.cat);}
+function gradeDiag(){const d=S.diag,E=S.expected;const used=new Set();
+ const res=E.map(x=>{const i=d.entries.findIndex((e,k)=>!used.has(k)&&diagMatch(x,e));if(i>=0)used.add(i);
+  const near=i<0&&d.entries.some((e,k)=>!used.has(k)&&(x.alt||[x.id]).includes(e.id));return {x,ok:i>=0,near};});
+ const extra=d.entries.filter((e,k)=>!used.has(k)&&!(e.cat==='corrosion'&&S.corrodedStart.includes(e.id)));
+ const missed=res.filter(r=>!r.ok).length;const free=6+4*E.length;const over=Math.max(0,d.meas-free);const mp=Math.min(200,over*5);
+ return {res,extra,missed,free,over,mp,score:Math.max(0,S.score-missed*150-extra.length*60-mp),perfect:!missed&&!extra.length};}
+
 /* ---- verificación final ---- */
 function verify(){
  if(!S.power.on){toast(`Enciende la fuente (${BOARD.vin} V) para probar la placa.`,'warn');return null;}
@@ -1584,7 +1616,7 @@ function updatePanels(){
  $('#psuNom').textContent=`Esta placa (${BOARD.short}) se alimenta a ${BOARD.vin} V.`;
  $('#sEsd').classList.toggle('on',S.safety.esd);$('#sGog').classList.toggle('on',S.safety.goggles);$('#sFume').classList.toggle('on',S.safety.fume);
  $('#sEsd').textContent=(S.safety.esd?'✔ ':'')+'Pulsera ESD';$('#sGog').textContent=(S.safety.goggles?'✔ ':'')+'Gafas';$('#sFume').textContent=(S.safety.fume?'✔ ':'')+'Extractor';
- $('#score').textContent=S.score;
+ $('#score').textContent=MODE==='diag'?`${S.score} · 📏${S.diag?S.diag.meas:0}`:S.score;
  $('#hudVal').textContent=rd.txt+(rd.unit?' '+rd.unit:'');$('#hudMode').textContent=$('#mmMode').textContent;
  $('#hudRed').classList.toggle('sel',nextProbe==='red');$('#hudBlack').classList.toggle('sel',nextProbe==='black');
  const hp=$('#hudPsu');hp.textContent=on?`${r.vout.toFixed(1)}V ${(r.I*1000).toFixed(0)}mA${r.cc?' CC':''}`:`OFF · ${S.power.v.toFixed(1)}V`;hp.classList.toggle('cc',!!(on&&r.cc));$('#hudPwr').classList.toggle('on',on);
@@ -1705,26 +1737,30 @@ function modal(html){$('#mBody').innerHTML=html;$('#modal').hidden=false;}
 /* ---- pantallas informativas ---- */
 function stars(sc){return sc>=900?3:sc>=700?2:1;}
 function firstOfBoard(i){return i===0||(LEVELS[i].board||'A')!==(LEVELS[i-1].board||'A');}
-function isUnlocked(i){return firstOfBoard(i)||progress[i-1]!==undefined||progress.all;}
+function isUnlocked(i){return firstOfBoard(i)||progress[i-1]!==undefined||progressDiag[i-1]!==undefined||progress.all;}
 function showLevels(){
- let h=`<h2>🗂 Niveles</h2><p class="small">Tres placas distintas. El primer nivel de cada placa está siempre abierto; dentro de cada placa, cada nivel desbloquea el siguiente.</p>`;
+ let h=`<h2>🗂 Niveles</h2><p class="small">Tres placas distintas. El primer nivel de cada placa está siempre abierto; dentro de cada placa, cada nivel desbloquea el siguiente.</p>
+ <div class="modesel"><button data-mode="repair" class="${MODE==='repair'?'on':''}">🔧 Reparar<br><span class="small">Diagnostica y repara la placa entera</span></button><button data-mode="diag" class="${MODE==='diag'?'on':''}">🩺 Solo diagnóstico<br><span class="small">Mide y señala qué falla, sin reparar</span></button></div>`;
  let cur=null;
  LEVELS.forEach((L,i)=>{const bid=L.board||'A';
   if(bid!==cur){if(cur!==null)h+='</div>';cur=bid;const B=BOARDS[bid];h+=`<div class="bgrp"><span class="sw" style="background:${B.swatch}"></span><div><b>${B.name}</b><div class="small">${B.desc}</div></div></div><div class="lvls">`;}
-  const best=progress[i];const un=isUnlocked(i);
+  const best=(MODE==='diag'?progressDiag:progress)[i];const un=isUnlocked(i);
   h+=`<div class="lvl ${un?'':'locked'}" data-l="${i}"><b>${i+1}. ${L.title}</b><span class="small">${'●'.repeat(L.diff)}${'○'.repeat(5-L.diff)}</span><div class="small">${L.skills.join(' · ')}</div>${best!==undefined?`<div class="stars">${'★'.repeat(stars(best))}${'☆'.repeat(3-stars(best))} <span class="small">${best} pts</span></div>`:''}</div>`;});
  h+=`</div><p style="margin-top:12px"><button id="unlockAll">🔓 Desbloquear todos</button></p>`;
  modal(h);
  document.querySelectorAll('.lvl').forEach(el=>el.onclick=()=>{if(el.classList.contains('locked'))return;startLevel(+el.dataset.l);});
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode===MODE)return;setMode(b.dataset.mode);startLevel(S.level);showLevels();toast(MODE==='diag'?'🩺 Modo solo diagnóstico activado: elige un nivel.':'🔧 Modo reparación activado.');});
  $('#unlockAll').onclick=()=>{progress.all=1;saveProgress();showLevels();};
 }
 function showBrief(){const L=LEVELS[S.level];const newBoard=firstOfBoard(S.level)&&S.level>0;
  modal(`<h2>📋 Nivel ${S.level+1}: ${L.title}</h2><p class="small">${'●'.repeat(L.diff)}${'○'.repeat(5-L.diff)} <span class="btag" style="background:${BOARD.swatch}">${BOARD.short} · ${BOARD.vin} V</span></p>
  ${newBoard?`<div class="brief" style="font-style:normal;border-left-color:var(--warn)">🆕 <b>Placa nueva: ${BOARD.name}.</b> ${BOARD.desc} Antes de tocar nada, abre 📐 <b>Esquema / BOM</b> para ver cómo funciona y qué medidas son normales.</div><p></p>`:''}
+ ${MODE==='diag'?`<div class="dbanner">🩺 <b>Modo solo diagnóstico.</b> No hace falta reparar: la carcasa ya está abierta y solo tienes las herramientas de medida. Localiza todas las averías (puede haber varias), di qué le pasa a cada pieza y pulsa <b>«🩺 Dar diagnóstico»</b>. Cuantas menos medidas uses, más puntos. <button id="toRepair" style="margin-left:6px">Cambiar a modo reparación</button></div>`:''}
  <div class="brief">El cliente dice: ${L.brief}</div>
  <h3>Qué vas a aprender</h3><p>${L.learn}</p><p>${L.skills.map(s=>`<span class="goal">${s}</span>`).join('')}</p>
  <h3>Método de trabajo (del tutorial)</h3><ol><li><b>Seguridad</b>: pulsera ESD, gafas, extractor. Nunca soldar con la placa alimentada.</li><li><b>Desmontaje</b>: abre la carcasa con el destornillador.</li><li><b>Inspección visual</b> a simple vista y con microscopio: quemaduras, condensadores hinchados, pistas rotas, soldaduras frías.</li><li><b>Medidas</b>: sin alimentación (resistencia/continuidad/diodo/capacidad) y con alimentación limitada (tensiones). Esta placa se alimenta a <b>${BOARD.vin} V</b>.</li><li><b>Retirar</b> la pieza defectuosa (bomba para THT, aire caliente para SMD) y <b>limpiar pads</b>.</li><li><b>Instalar</b> el recambio correcto (BOM + orientación), soldar y <b>recortar patas</b>.</li><li><b>Reparar pistas</b> si hace falta: limpiar, raspar máscara, cable puente, máscara UV.</li><li><b>Probar</b> y <b>limpiar</b> con alcohol isopropílico; dejar secar.</li></ol>
- <p style="text-align:right"><button class="primary" id="go">¡A trabajar!</button></p>`);$('#go').onclick=closeModal;}
+ <p style="text-align:right">${MODE==='repair'?'<button id="toDiag">🩺 Practicar solo el diagnóstico</button> ':''}<button class="primary" id="go">¡A trabajar!</button></p>`);$('#go').onclick=closeModal;
+ const tr=$('#toRepair');if(tr)tr.onclick=()=>{setMode('repair');startLevel(S.level);};const td=$('#toDiag');if(td)td.onclick=()=>{setMode('diag');startLevel(S.level);};}
 function showHint(){const L=LEVELS[S.level];if(S.hints>=L.hints.length){toast('No hay más pistas para este nivel.');return;}
  const h=L.hints[S.hints];S.hints++;pen(30,`Pista ${S.hints} usada`);modal(`<h2>💡 Pista ${S.hints}/${L.hints.length}</h2><p>${h}</p>${L.hints.slice(0,S.hints-1).map((x,i)=>`<p class="small">Pista ${i+1}: ${x}</p>`).join('')}`);}
 /* Medidas de referencia calculadas sobre una placa sana */
@@ -1782,6 +1818,7 @@ function showManual(){modal(`<h2>📘 Manual del taller</h2>
 <li><b>Reguladores</b>: tensión en la entrada pero no en la salida, y sin corto en la salida → regulador averiado.</li>
 <li><b>Señales</b>: sigue la señal etapa a etapa hasta donde desaparece.</li></ul>
 <h3>Barra de calor</h3><p>Al usar soldador, bomba, malla o aire caliente mantén pulsado el botón del ratón sobre la pieza. Suelta en la <b>zona verde</b>. Poco calor → soldadura fría o pines sin fundir. Demasiado → unión opaca, pads levantados o daño térmico. El flux amplía la zona verde.</p>
+<h3>Modo solo diagnóstico</h3><p>Desde 🗂 Niveles (o desde el encargo) puedes elegir <b>🩺 Solo diagnóstico</b>. La carcasa viene abierta y solo tienes inspección, microscopio, multímetro y alcohol. Cuando sepas qué falla, pulsa <b>🩺 Dar diagnóstico</b>, añade cada pieza averiada con su tipo de fallo y entrégalo. Pierdes puntos por cada avería que no encuentres, por cada pieza señalada sin estar averiada y por usar muchas más medidas de las necesarias. Al final verás la solución explicada y podrás pasar a repararla.</p>
 <h3>En el móvil o la tableta</h3><ul><li><b>Pellizca</b> la placa para acercarla o alejarla y <b>arrástrala con un dedo</b> para moverla (o usa ＋ － ⤢). Gira el móvil para verla más grande.</li><li>Al tocar, se elige el <b>pin más cercano</b> al dedo y se marca con un círculo azul.</li><li><b>Multímetro</b>: elige arriba qué punta colocas (🔴 o ⚫); «⚫→GND» pone la negra en TP4. La lectura y la fuente están siempre a la vista en la barra superior.</li><li><b>Soldador, bomba, malla y aire</b>: mantén el dedo sobre la pieza y levántalo en la zona verde.</li><li><b>Microscopio</b>: mantén el dedo y deslízalo; la lupa aparece encima del dedo. Al soltar, describe la pieza.</li><li>Las pestañas de abajo abren la fuente, la estación de soldadura, la seguridad y las notas.</li></ul>
 <p class="small">Las pistas discontinuas y más oscuras van por la cara inferior de la placa y cambian de cara a través de vías (anillos dorados).</p>`);}
 
@@ -1798,19 +1835,57 @@ function finishVerify(){const v=verify();if(!v)return;updatePanels();
  <p style="text-align:right">${S.level<LEVELS.length-1?'<button class="primary" id="next">Siguiente nivel ▶</button>':'<b>🏆 ¡Has completado todos los niveles!</b>'} <button id="again">Repetir</button></p>`);
  const n=$('#next');if(n)n.onclick=()=>startLevel(S.level+1);$('#again').onclick=()=>startLevel(S.level);
 }
-function saveProgress(){try{localStorage.setItem('pcbsim-progress',JSON.stringify(progress));}catch(e){}}
-function loadProgress(){try{progress=JSON.parse(localStorage.getItem('pcbsim-progress')||'{}')||{};}catch(e){progress={};}}
+let MODE='repair',progressDiag={};
+function saveProgress(){try{localStorage.setItem('pcbsim-progress',JSON.stringify(progress));localStorage.setItem('pcbsim-diag',JSON.stringify(progressDiag));localStorage.setItem('pcbsim-mode',MODE);}catch(e){}}
+function loadProgress(){try{progress=JSON.parse(localStorage.getItem('pcbsim-progress')||'{}')||{};}catch(e){progress={};}
+ try{progressDiag=JSON.parse(localStorage.getItem('pcbsim-diag')||'{}')||{};}catch(e){progressDiag={};}
+ try{MODE=localStorage.getItem('pcbsim-mode')==='diag'?'diag':'repair';}catch(e){}}
+const DIAG_TOOLS=['hand','scope','meter','ipa'];
+function visibleTools(){return TOOLS.filter(t=>MODE==='repair'||(t.id?DIAG_TOOLS.includes(t.id):t.sep==='Diagnóstico'));}
+function renderTools(){let k=1;$('#tools').innerHTML=visibleTools().map(t=>t.sep?`<div class="sep">${t.sep}</div>`:`<button class="tool" data-t="${t.id}" title="${t.tip}"><span class="ic">${t.ic}</span>${t.name}${k<=9?`<kbd>${k++}</kbd>`:''}</button>`).join('');
+ document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+ const v=document.querySelector('header [data-act=verify]');v.innerHTML=MODE==='diag'?'🩺<span class="lbl"> Dar diagnóstico</span>':'✅<span class="lbl"> Verificar reparación</span>';}
+function setMode(m){MODE=m;saveProgress();}
+function countMeas(){if(MODE==='diag'&&S.probes.red&&S.probes.black)S.diag.meas++;}
+function showDiagnose(){const d=S.diag;const comps=COMPS.filter(c=>!c.fixed);
+ const draw=()=>{let h=`<h2>🩺 Tu diagnóstico</h2><p class="small">Añade cada pieza que creas que está averiada y qué le pasa (puede haber varias). Llevas <b>${d.meas}</b> medidas. Cuando lo tengas claro, entrégalo.</p>`;
+  h+=d.entries.length?`<table>${d.entries.map((e,i)=>`<tr><td><b>${e.id}</b> · ${KINDNAME[COMP[e.id].kind]}</td><td>${CATNAME[e.cat]}</td><td style="text-align:right"><button data-rm="${i}">✕</button></td></tr>`).join('')}</table>`:'<p class="small"><i>Todavía no has añadido ninguna avería.</i></p>';
+  h+=`<h3>Añadir una avería</h3><div class="dform"><select id="dComp">${comps.map(c=>`<option value="${c.id}" ${c.id===S.sel?'selected':''}>${c.id} · ${KINDNAME[c.kind]}</option>`).join('')}</select><select id="dCat">${DIAG_CATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><button id="dAdd">＋ Añadir</button></div>
+  <p class="small">La última pieza que inspecciones con ✋ o 🔬 aparece ya elegida aquí.</p>
+  <p style="text-align:right"><button id="dBack">Seguir midiendo</button> <button class="primary" id="dSend" ${d.entries.length?'':'disabled'}>📨 Entregar diagnóstico</button></p>`;
+  $('#mBody').innerHTML=h;
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{d.entries.splice(+b.dataset.rm,1);draw();});
+  $('#dAdd').onclick=()=>{const id=$('#dComp').value,cat=$('#dCat').value;if(!d.entries.some(e=>e.id===id&&e.cat===cat))d.entries.push({id,cat});S.sel=id;draw();};
+  $('#dBack').onclick=closeModal;$('#dSend').onclick=()=>{if(!d.entries.length)return;finishDiag();};
+ };
+ $('#modal').hidden=false;draw();}
+function finishDiag(){const g=gradeDiag();S.done=true;const L=LEVELS[S.level];
+ if(g.perfect){const prev=progressDiag[S.level];if(prev===undefined||g.score>prev){progressDiag[S.level]=g.score;saveProgress();}}
+ const st=stars(g.score);
+ let h=`<h2>${g.perfect?'✅ ¡Diagnóstico correcto!':g.missed?'❌ Diagnóstico incompleto':'⚠ Has acertado, pero sobran piezas'}</h2>`;
+ if(g.perfect)h+=`<p style="font-size:28px" class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p>`;
+ h+=`<p>Puntuación: <b>${g.score}</b> / 1000</p><h3>Averías de la placa</h3><table class="dres">${g.res.map(r=>`<tr><td>${r.ok?'✔':'✘'}</td><td><b>${(r.x.alt||[r.x.id]).join(' / ')}</b></td><td>${CATNAME[r.x.cat]}${!r.ok&&r.near?' <span class="small">(acertaste la pieza, pero no qué le pasa)</span>':''}${r.x.alt?' <span class="small">(la pista entre ellas)</span>':''}</td></tr>`).join('')}</table>`;
+ if(g.extra.length)h+=`<h3>Señalaste de más</h3><table class="dres">${g.extra.map(e=>`<tr><td>✘</td><td><b>${e.id}</b></td><td>${CATNAME[e.cat]} <span class="small">(no es una avería de esta placa)</span></td></tr>`).join('')}</table>`;
+ h+=`<h3>Medidas</h3><p>Has usado <b>${S.diag.meas}</b> medidas; para este nivel bastan unas ${g.free}.${g.over?` −${g.mp} puntos por las ${g.over} de más.`:' ¡Bien aprovechadas!'}</p>`;
+ const pens=S.pen;
+ if(pens.length||g.missed||g.extra.length)h+=`<h3>Penalizaciones</h3><table>${g.missed?`<tr><td>−${g.missed*150}</td><td>${g.missed} avería(s) sin encontrar</td></tr>`:''}${g.extra.length?`<tr><td>−${g.extra.length*60}</td><td>${g.extra.length} pieza(s) señalada(s) sin estar averiada(s)</td></tr>`:''}${pens.map(p=>`<tr><td>−${p[0]}</td><td>${p[1]}</td></tr>`).join('')}</table>`;
+ h+=`<h3>Solución explicada</h3><ol>${L.hints.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+ h+=`<p style="text-align:right"><button id="dRepair">🔧 Repararla ahora</button> <button id="again">Repetir</button> ${S.level<LEVELS.length-1?'<button class="primary" id="next">Siguiente nivel ▶</button>':''}</p>`;
+ modal(h);
+ $('#dRepair').onclick=()=>{setMode('repair');startLevel(S.level);};$('#again').onclick=()=>startLevel(S.level);const n=$('#next');if(n)n.onclick=()=>startLevel(S.level+1);}
 
 function startLevel(i){
  const keep=S?{iron:S.iron,air:S.air,lensAlways:S.lensAlways,zoom:S.zoom}:null;
  useBoard(LEVELS[i].board||'A');
  S=newState(i);if(keep)Object.assign(S,keep);LEVELS[i].setup(S);S.logs=[];
+ S.expected=expectedFaults();S.corrodedStart=COMPS.filter(c=>S.c[c.id].corroded).map(c=>c.id);S.diag={entries:[],meas:0};
+ if(MODE==='diag'){S.caseOpen=true;S.screws=[0,0,0,0];}
  if(IS_BROWSER){
   $('#levelName').innerHTML=`Nivel ${i+1} · ${LEVELS[i].title} <span class="btag" style="background:${BOARD.swatch}">${BOARD.short}</span>`;$('#log').innerHTML='';
   $('#psuSetV').value=BOARD.vin;$('#psuSetI').value=0.5;
   $('#psuSetVo').textContent=BOARD.vin.toFixed(1)+' V';$('#psuSetIo').textContent='0.50 A';$('#info').innerHTML='Haz clic en un componente con ✋ Inspección.';
   setVB({x:0,y:0,w:1e9});nextProbe='red';
-  setTool('hand');log(`Nivel ${i+1} iniciado (${BOARD.short})`);render();updatePanels();showBrief();
+  renderTools();setTool('hand');log(`Nivel ${i+1} iniciado (${BOARD.short}${MODE==='diag'?' · diagnóstico':''})`);render();updatePanels();showBrief();
  }
 }
 function setTool(t){S.tool=t;S.jumperStart=null;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.t===t));const cur=$('#cur');cur.textContent=TOOLIC[t]||'';render();}
@@ -1826,7 +1901,7 @@ function doAction(id,n,button,touchMode){
    render();break;
   case 'scope':S.sel=id;showInfo(id);toast('🔬 '+describe(id,true));render();break;
   case 'meter':if(!n){toast(touchMode?'Toca justo encima de un pad o pin (o acerca la placa con ＋ / pellizcando).':'Apoya la punta sobre un pad o un pin (los círculos al pasar el ratón).');return;}
-   {const which=touchMode?nextProbe:(button===2?'black':'red');S.probes[which]={id,n};if(touchMode&&which==='black')nextProbe='red';}
+   {const which=touchMode?nextProbe:(button===2?'black':'red');S.probes[which]={id,n};if(touchMode&&which==='black')nextProbe='red';countMeas();}
    updatePanels();render();break;
   case 'iron':case 'air':case 'pump':case 'wick':beginHeat(id);break;
   case 'flux':useFlux(id);break;
@@ -1946,8 +2021,6 @@ function tick(){
 }
 function initUI(){
  svg=$('#board');boardLayer=$('#boardLayer');microLayer=$('#microLayer');caseLayer=$('#caseLayer');lensGroup=$('#lensGroup');lensRing=$('#lensRing');lensCircle=$('#lensCircle');lensInner=$('#lensInner');
- let k=1;$('#tools').innerHTML=TOOLS.map(t=>t.sep?`<div class="sep">${t.sep}</div>`:`<button class="tool" data-t="${t.id}" title="${t.tip}"><span class="ic">${t.ic}</span>${t.name}${k<=9?`<kbd>${k++}</kbd>`:''}</button>`).join('');
- document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
  svg.addEventListener('pointerdown',onPointerDown);svg.addEventListener('pointermove',onPointerMove);
  svg.addEventListener('pointerup',onPointerUp);svg.addEventListener('pointercancel',onPointerUp);
  svg.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1962,7 +2035,7 @@ function initUI(){
  ['pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,{passive:true}));
  MQ.addEventListener('change',applyLayout);window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(applyLayout,120);});
  document.querySelectorAll('#mmModes button').forEach(b=>b.onclick=()=>{S.mm=b.dataset.m;updatePanels();});
- $('#blackGnd').onclick=()=>{S.probes.black={id:'TP4',n:'1'};updatePanels();render();};
+ $('#blackGnd').onclick=()=>{S.probes.black={id:'TP4',n:'1'};countMeas();updatePanels();render();};
  $('#clearProbes').onclick=()=>{S.probes={red:null,black:null};updatePanels();render();};
  $('#psuSetV').oninput=e=>{S.power.v=+e.target.value;$('#psuSetVo').textContent=S.power.v.toFixed(1)+' V';touch();};
  $('#psuSetI').oninput=e=>{S.power.ilim=+e.target.value;$('#psuSetIo').textContent=S.power.ilim.toFixed(2)+' A';touch();};
@@ -1981,9 +2054,9 @@ function initUI(){
  $('#sFume').onclick=()=>{S.safety.fume=!S.safety.fume;updatePanels();};
  $('#lensAlways').onchange=e=>{S.lensAlways=e.target.checked;render();};
  $('#mClose').onclick=closeModal;$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal();});
- document.querySelectorAll('header [data-act]').forEach(b=>b.onclick=()=>({levels:showLevels,brief:showBrief,schematic:showSchematic,manual:showManual,hint:showHint,verify:finishVerify})[b.dataset.act]());
+ document.querySelectorAll('header [data-act]').forEach(b=>b.onclick=()=>({levels:showLevels,brief:showBrief,schematic:showSchematic,manual:showManual,hint:showHint,verify:()=>MODE==='diag'?showDiagnose():finishVerify()})[b.dataset.act]());
  window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Escape'){closeModal();S.jumperStart=null;render();return;}
-  const n=+e.key;if(n>=1&&n<=9){const ts=TOOLS.filter(t=>t.id);if(ts[n-1])setTool(ts[n-1].id);}});
+  const n=+e.key;if(n>=1&&n<=9){const ts=visibleTools().filter(t=>t.id);if(ts[n-1])setTool(ts[n-1].id);}});
  loadProgress();
  applyLayout();
  let start=0;for(let i=0;i<LEVELS.length;i++){if(progress[i]!==undefined)start=Math.min(i+1,LEVELS.length-1);}
